@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle Book Maker | Sudoku & Word Search Book Generator (Print-Ready PDF)</title>
+<meta name="description" content="Generate sudoku and word search puzzle books in your browser and download a print-ready PDF sized for KDP (8.5x11, 8x10, 6x9). Solutions included. Nothing is uploaded anywhere.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.65; color: #1a1a1a; }
+  h1 { font-size: 1.55em; line-height: 1.35; }
+  h2 { margin-top: 2em; border-bottom: 2px solid #ddd; padding-bottom: 4px; font-size: 1.15em; }
+  .privacy { display: inline-block; background: #e7f4f0; color: #0a5747; border: 1px solid #bfe0d6; border-radius: 999px; padding: 3px 12px; font-size: 0.9em; font-weight: 600; }
+  .trial { background: #fff6e0; border: 1px solid #ecd28a; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 14px 16px; margin: 12px 0; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type="text"], input[type="number"], select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; font-size: 1em; }
+  textarea { min-height: 150px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 200px; }
+  .check { font-weight: 400; }
+  .check input { width: auto; }
+  button { background: #0f6f5c; color: #fff; border: 0; padding: 12px 26px; border-radius: 8px; font-weight: 700; font-size: 1.02em; cursor: pointer; }
+  button:disabled { background: #9db8b2; cursor: default; }
+  #downloadBtn { background: #0b5cad; display: none; }
+  .note { color: #555; font-size: 0.92em; }
+  #status { margin-top: 12px; font-weight: 600; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>Puzzle Book Maker</h1>
+<p>Build your own puzzle book: set how many sudoku and word search puzzles you want, and this tool generates the whole book — puzzles up front, solutions in the back — as a print-ready PDF.</p>
+<p><span class="privacy">Everything runs inside your browser — your word lists are never sent anywhere.</span></p>
+
+<div class="trial" id="trialBanner">
+<strong>Free trial:</strong> books are limited to 10 pages. The <a href="puzzle-book-maker-intro.html">full version</a> has no page limit — one-time purchase, no subscription.
+</div>
+
+<h2>Book settings</h2>
+<div class="card">
+<label for="bookTitle">Book title (optional, printed on the title page)</label>
+<input type="text" id="bookTitle" placeholder="e.g. Big Book of Puzzles Vol. 1">
+<label for="trim">Trim size</label>
+<select id="trim">
+  <option value="8.5x11" selected>8.5 x 11 in (standard KDP puzzle book size)</option>
+  <option value="8x10">8 x 10 in</option>
+  <option value="6x9">6 x 9 in</option>
+</select>
+</div>
+
+<h2>Sudoku</h2>
+<div class="card">
+<div class="row">
+<div>
+<label for="sudokuCount">Number of sudoku puzzles</label>
+<input type="number" id="sudokuCount" value="10" min="0" max="500">
+</div>
+<div>
+<label for="sudokuLevel">Difficulty</label>
+<select id="sudokuLevel">
+  <option value="easy">Easy</option>
+  <option value="medium" selected>Medium</option>
+  <option value="hard">Hard</option>
+  <option value="expert">Expert</option>
+</select>
+</div>
+</div>
+<p class="note">Every generated sudoku is guaranteed to have exactly one solution. The full solution grid is printed in the Solutions section.</p>
+</div>
+
+<h2>Word search</h2>
+<div class="card">
+<div class="row">
+<div>
+<label for="wsCount">Number of word search puzzles</label>
+<input type="number" id="wsCount" value="5" min="0" max="500">
+</div>
+<div>
+<label for="wsSize">Grid size</label>
+<select id="wsSize">
+  <option value="10">10 x 10 (up to 12 words per puzzle)</option>
+  <option value="12" selected>12 x 12 (up to 16 words per puzzle)</option>
+  <option value="15">15 x 15 (up to 24 words per puzzle)</option>
+</select>
+</div>
+</div>
+<label for="wordList">Word list (one word per line)</label>
+<textarea id="wordList">APPLE
+BANANA
+ORANGE
+GRAPE
+LEMON
+MELON
+PEACH
+CHERRY
+MANGO
+KIWI
+PLUM
+PEAR
+RIVER
+MOUNTAIN
+OCEAN
+FOREST
+DESERT
+ISLAND
+VALLEY
+BRIDGE</textarea>
+<label class="check"><input type="checkbox" id="wsBackward"> Allow backwards and diagonal words in every direction (harder)</label>
+<p class="note">Words are cleaned automatically (letters only, 3 letters or more, no longer than the grid). If your list is longer than one puzzle can hold, the puzzles rotate through the list so each one uses a different set of words. Answer pages in the Solutions section highlight every hidden word.</p>
+</div>
+
+<h2>Generate</h2>
+<p><button id="genBtn" type="button">Generate book</button>
+<button id="downloadBtn" type="button">Download PDF</button></p>
+<p id="status"></p>
+<p class="note">Large books (100+ puzzles, especially Expert sudoku) can take a little while to generate. The PDF uses the exact trim size you picked, with margins inside the usual KDP safe area. Add your cover separately when you publish.</p>
+
+<h2>Please note</h2>
+<ul>
+<li>This tool generates the interior pages only — no cover, no ISBN, no uploading to KDP or anywhere else.</li>
+<li>Check the generated PDF before you use it commercially; you are responsible for your own book's contents and rights.</li>
+<li>The tool works fully offline once this page has loaded: no data ever leaves your device.</li>
+</ul>
+
+<p class="note">Seller: JP Market Lab (<a href="index.html">home</a>) / Contact: <a href="mailto:jpmarketlab@gmail.com">jpmarketlab@gmail.com</a></p>
+
+<script>
+var TRIAL_BUILD = false;
+var TRIAL_PAGE_LIMIT = 10;
+// === CORE START ===
+// Puzzle Book Maker core logic (shared by browser UI and Node tests).
+// Pure functions only: no DOM access in this section.
+
+// --- Seeded RNG (mulberry32) so books are reproducible when a seed is set ---
+function makeRng(seed) {
+  var a = (seed >>> 0) || 123456789;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, rng) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(rng() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+// --- Sudoku ---
+// Grid representation: array of 81 ints, 0 = empty.
+function sudokuIsSafe(grid, pos, num) {
+  var r = Math.floor(pos / 9), c = pos % 9, i, j;
+  for (i = 0; i < 9; i++) {
+    if (grid[r * 9 + i] === num) return false;
+    if (grid[i * 9 + c] === num) return false;
+  }
+  var br = r - (r % 3), bc = c - (c % 3);
+  for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
+    if (grid[(br + i) * 9 + (bc + j)] === num) return false;
+  }
+  return true;
+}
+// Count solutions, stopping at `limit`. Returns the count found (<= limit).
+function sudokuCountSolutions(grid, limit) {
+  var pos = -1, i;
+  for (i = 0; i < 81; i++) { if (grid[i] === 0) { pos = i; break; } }
+  if (pos === -1) return 1;
+  var count = 0;
+  for (var n = 1; n <= 9; n++) {
+    if (sudokuIsSafe(grid, pos, n)) {
+      grid[pos] = n;
+      count += sudokuCountSolutions(grid, limit - count);
+      grid[pos] = 0;
+      if (count >= limit) break;
+    }
+  }
+  return count;
+}
+// Solve in place; returns true if a solution exists. Assumes grid is a copy.
+function sudokuSolve(grid) {
+  var pos = -1, i;
+  for (i = 0; i < 81; i++) { if (grid[i] === 0) { pos = i; break; } }
+  if (pos === -1) return true;
+  for (var n = 1; n <= 9; n++) {
+    if (sudokuIsSafe(grid, pos, n)) {
+      grid[pos] = n;
+      if (sudokuSolve(grid)) return true;
+      grid[pos] = 0;
+    }
+  }
+  return false;
+}
+function sudokuGenerateSolution(rng) {
+  var grid = new Array(81).fill(0);
+  (function fill(pos) {
+    if (pos === 81) return true;
+    var nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
+    for (var k = 0; k < 9; k++) {
+      if (sudokuIsSafe(grid, pos, nums[k])) {
+        grid[pos] = nums[k];
+        if (fill(pos + 1)) return true;
+        grid[pos] = 0;
+      }
+    }
+    return false;
+  })(0);
+  return grid;
+}
+// Dig holes from a complete solution. Every removal is kept only if the
+// puzzle still has exactly one solution. Returns {puzzle, givens}.
+function sudokuMakePuzzle(solution, targetGivens, rng) {
+  var puzzle = solution.slice();
+  var order = shuffle(range(81), rng);
+  var givens = 81;
+  for (var k = 0; k < 81 && givens > targetGivens; k++) {
+    var pos = order[k];
+    if (puzzle[pos] === 0) continue;
+    var backup = puzzle[pos];
+    puzzle[pos] = 0;
+    var copy = puzzle.slice();
+    if (sudokuCountSolutions(copy, 2) !== 1) {
+      puzzle[pos] = backup; // removal broke uniqueness: put it back
+    } else {
+      givens--;
+    }
+  }
+  return { puzzle: puzzle, givens: givens };
+}
+var SUDOKU_LEVELS = {
+  easy:   { label: 'Easy',   targetGivens: 40 },
+  medium: { label: 'Medium', targetGivens: 32 },
+  hard:   { label: 'Hard',   targetGivens: 27 },
+  expert: { label: 'Expert', targetGivens: 24 }
+};
+function sudokuGenerate(levelKey, rng) {
+  var level = SUDOKU_LEVELS[levelKey] || SUDOKU_LEVELS.medium;
+  var solution = sudokuGenerateSolution(rng);
+  var made = sudokuMakePuzzle(solution, level.targetGivens, rng);
+  return { puzzle: made.puzzle, solution: solution, givens: made.givens, level: levelKey };
+}
+function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+
+// --- Word search ---
+// Directions: E, S, SE, W, N, NE, SW, NW (dx, dy)
+var WS_DIRS = [
+  [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [1, -1], [-1, 1], [-1, -1]
+];
+function wordSearchGenerate(words, size, rng, allowBackward) {
+  // Clean words: letters only, uppercase, length 3..size, dedupe.
+  var clean = [], seen = {};
+  words.forEach(function (w) {
+    var u = String(w).toUpperCase().replace(/[^A-Z]/g, '');
+    if (u.length >= 3 && u.length <= size && !seen[u]) { seen[u] = 1; clean.push(u); }
+  });
+  if (clean.length === 0) return null;
+  // Longest words first: they are the hardest to place.
+  clean.sort(function (a, b) { return b.length - a.length; });
+  var dirs = allowBackward ? WS_DIRS : WS_DIRS.slice(0, 3).concat([WS_DIRS[5], WS_DIRS[6]]); // E,S,SE,NE,SW
+  for (var attempt = 0; attempt < 60; attempt++) {
+    var grid = [], r, c;
+    for (r = 0; r < size; r++) { grid.push(new Array(size).fill('')); }
+    var placements = [], ok = true;
+    for (var wi = 0; wi < clean.length; wi++) {
+      var word = clean[wi];
+      // Enumerate every legal placement; prefer the ones that cross the most
+      // already-placed letters (crossings are what make dense grids possible).
+      var best = [], bestScore = -1;
+      for (var di = 0; di < dirs.length; di++) {
+        var d = dirs[di];
+        for (var sy = 0; sy < size; sy++) for (var sx = 0; sx < size; sx++) {
+          var ex = sx + d[0] * (word.length - 1), ey = sy + d[1] * (word.length - 1);
+          if (ex < 0 || ex >= size || ey < 0 || ey >= size) continue;
+          var fits = true, score = 0;
+          for (var li = 0; li < word.length; li++) {
+            var cell = grid[sy + d[1] * li][sx + d[0] * li];
+            if (cell !== '' && cell !== word[li]) { fits = false; break; }
+            if (cell === word[li]) score++;
+          }
+          if (!fits) continue;
+          if (score > bestScore) { bestScore = score; best = [{ x: sx, y: sy, d: d }]; }
+          else if (score === bestScore) best.push({ x: sx, y: sy, d: d });
+        }
+      }
+      if (best.length === 0) { ok = false; break; }
+      var pick = best[Math.floor(rng() * best.length)];
+      for (li = 0; li < word.length; li++) grid[pick.y + pick.d[1] * li][pick.x + pick.d[0] * li] = word[li];
+      placements.push({ word: word, x: pick.x, y: pick.y, dx: pick.d[0], dy: pick.d[1] });
+    }
+    if (!ok) continue;
+    var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for (r = 0; r < size; r++) for (c = 0; c < size; c++) {
+      if (grid[r][c] === '') grid[r][c] = letters[Math.floor(rng() * 26)];
+    }
+    return { grid: grid, placements: placements, words: clean.slice(), size: size };
+  }
+  return null;
+}
+// Verify: every placed word can be read back from the grid along its direction.
+function wordSearchVerify(ws) {
+  for (var i = 0; i < ws.placements.length; i++) {
+    var p = ws.placements[i];
+    for (var li = 0; li < p.word.length; li++) {
+      if (ws.grid[p.y + p.dy * li][p.x + p.dx * li] !== p.word[li]) return false;
+    }
+  }
+  return ws.placements.length === ws.words.length;
+}
+
+// --- Minimal PDF builder (vector lines + Helvetica text, no dependencies) ---
+// Page spec: { width, height, ops: [ {t:'line',x1,y1,x2,y2,w}, {t:'rect',x,y,w,h,fill},
+//   {t:'text',x,y,size,font,text,align} ] }  Coordinates are PDF points, origin bottom-left.
+function pdfEscape(s) {
+  return String(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+function buildPdf(pages) {
+  var objects = []; // index 0 unused; object numbers start at 1
+  function addObj(body) { objects.push(body); return objects.length; }
+  var fontReg = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  var fontBold = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  var pageObjNums = [];
+  var contentObjNums = [];
+  pages.forEach(function (pg) {
+    var s = '';
+    pg.ops.forEach(function (op) {
+      if (op.t === 'line') {
+        if (op.color) s += op.color[0] + ' ' + op.color[1] + ' ' + op.color[2] + ' RG\n';
+        s += (op.w || 1) + ' w ' + op.x1.toFixed(2) + ' ' + op.y1.toFixed(2) + ' m ' +
+             op.x2.toFixed(2) + ' ' + op.y2.toFixed(2) + ' l S\n';
+        if (op.color) s += '0 0 0 RG\n';
+      } else if (op.t === 'rect') {
+        s += op.x.toFixed(2) + ' ' + op.y.toFixed(2) + ' ' + op.w.toFixed(2) + ' ' + op.h.toFixed(2) +
+             (op.fill ? ' re f\n' : ' re S\n');
+      } else if (op.t === 'text') {
+        var f = op.font === 'bold' ? fontBold : fontReg;
+        var txt = pdfEscape(op.text);
+        var x = op.x;
+        if (op.align === 'center') {
+          // Approx Helvetica advance: 0.52 * size per char (good enough for titles/labels)
+          x = op.x - (String(op.text).length * op.size * 0.52) / 2;
+        }
+        s += 'BT /F' + f + ' ' + op.size + ' Tf ' + x.toFixed(2) + ' ' + op.y.toFixed(2) +
+             ' Td (' + txt + ') Tj ET\n';
+      }
+    });
+    var contentNum = addObj('<< /Length ' + s.length + ' >>\nstream\n' + s + 'endstream');
+    contentObjNums.push(contentNum);
+    pageObjNums.push(0); // placeholder, filled below
+  });
+  var pagesNum = addObj('<< /Type /Pages /Kids [] /Count ' + pages.length + ' >>');
+  pages.forEach(function (pg, i) {
+    pageObjNums[i] = addObj('<< /Type /Page /Parent ' + pagesNum + ' 0 R /MediaBox [0 0 ' +
+      pg.width + ' ' + pg.height + '] /Contents ' + contentObjNums[i] + ' 0 R ' +
+      '/Resources << /Font << /F' + fontReg + ' ' + fontReg + ' 0 R /F' + fontBold + ' ' + fontBold + ' 0 R >> >> >>');
+  });
+  var kids = pageObjNums.map(function (n) { return n + ' 0 R'; }).join(' ');
+  objects[pagesNum - 1] = '<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>';
+  var catalogNum = addObj('<< /Type /Catalog /Pages ' + pagesNum + ' 0 R >>');
+  // Serialize with xref
+  var out = '%PDF-1.4\n';
+  var offsets = [0];
+  objects.forEach(function (body, i) {
+    offsets.push(out.length);
+    out += (i + 1) + ' 0 obj\n' + body + '\nendobj\n';
+  });
+  var xrefPos = out.length;
+  out += 'xref\n0 ' + (objects.length + 1) + '\n';
+  out += '0000000000 65535 f \n';
+  for (var i = 1; i <= objects.length; i++) {
+    var off = String(offsets[i]);
+    while (off.length < 10) off = '0' + off;
+    out += off + ' 00000 n \n';
+  }
+  out += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalogNum + ' 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+  return out;
+}
+
+// --- Page layout: turn puzzles into PDF pages ---
+var TRIM_SIZES = {
+  '8.5x11': { label: '8.5 x 11 in', w: 612, h: 792 },
+  '8x10':   { label: '8 x 10 in',   w: 576, h: 720 },
+  '6x9':    { label: '6 x 9 in',    w: 432, h: 648 }
+};
+function layoutSudokuPage(puzzle, solutionMode, trim, title) {
+  var W = trim.w, H = trim.h, margin = 54;
+  var ops = [];
+  ops.push({ t: 'text', x: W / 2, y: H - margin, size: 16, font: 'bold', text: title, align: 'center' });
+  var gridSize = Math.min(W - margin * 2, H - margin * 2 - 90);
+  var x0 = (W - gridSize) / 2, yTop = H - margin - 36;
+  var cell = gridSize / 9;
+  var i, r, c;
+  for (i = 0; i <= 9; i++) {
+    var p = i * cell, wLine = (i % 3 === 0) ? 2.2 : 0.7;
+    ops.push({ t: 'line', x1: x0 + p, y1: yTop - gridSize, x2: x0 + p, y2: yTop, w: wLine });
+    ops.push({ t: 'line', x1: x0, y1: yTop - p, x2: x0 + gridSize, y2: yTop - p, w: wLine });
+  }
+  for (r = 0; r < 9; r++) for (c = 0; c < 9; c++) {
+    var v = puzzle[r * 9 + c];
+    if (v !== 0) {
+      ops.push({ t: 'text', x: x0 + c * cell + cell / 2, y: yTop - r * cell - cell / 2 - cell * 0.19,
+        size: cell * 0.52, font: solutionMode ? 'reg' : 'bold', text: String(v), align: 'center' });
+    }
+  }
+  return { width: W, height: H, ops: ops };
+}
+function layoutWordSearchPage(ws, solutionMode, trim, title, wordList) {
+  var W = trim.w, H = trim.h, margin = 54;
+  var ops = [];
+  ops.push({ t: 'text', x: W / 2, y: H - margin, size: 16, font: 'bold', text: title, align: 'center' });
+  var n = ws.size;
+  var gridSize = Math.min(W - margin * 2, H - margin * 2 - 170);
+  var x0 = (W - gridSize) / 2, yTop = H - margin - 36;
+  var cell = gridSize / n;
+  var i, r, c;
+  if (solutionMode) {
+    ws.placements.forEach(function (p) {
+      var sx = x0 + p.x * cell, sy = yTop - p.y * cell;
+      var ex = x0 + (p.x + p.dx * (p.word.length - 1)) * cell, ey = yTop - (p.y + p.dy * (p.word.length - 1)) * cell;
+      ops.push({ t: 'line', x1: sx + cell / 2, y1: sy - cell / 2, x2: ex + cell / 2, y2: ey - cell / 2, w: cell * 0.62, color: [0.82, 0.82, 0.82] });
+    });
+  }
+  for (i = 0; i <= n; i++) {
+    var p = i * cell;
+    ops.push({ t: 'line', x1: x0 + p, y1: yTop - gridSize, x2: x0 + p, y2: yTop, w: 0.7 });
+    ops.push({ t: 'line', x1: x0, y1: yTop - p, x2: x0 + gridSize, y2: yTop - p, w: 0.7 });
+  }
+  for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+    ops.push({ t: 'text', x: x0 + c * cell + cell / 2, y: yTop - r * cell - cell / 2 - cell * 0.18,
+      size: cell * 0.5, font: solutionMode ? 'bold' : 'reg', text: ws.grid[r][c], align: 'center' });
+  }
+  if (!solutionMode && wordList) {
+    var y = yTop - gridSize - 28;
+    ops.push({ t: 'text', x: margin, y: y, size: 11, font: 'bold', text: 'Find these words:' });
+    y -= 18;
+    var colW = (W - margin * 2) / 3, col = 0, rowY = y;
+    wordList.forEach(function (w, idx) {
+      if (idx > 0 && idx % 12 === 0) { col++; rowY = y; }
+      ops.push({ t: 'text', x: margin + col * colW, y: rowY, size: 10.5, font: 'reg', text: w });
+      rowY -= 15;
+    });
+  }
+  return { width: W, height: H, ops: ops };
+}
+function layoutTextPage(lines, trim, bigTitle) {
+  var W = trim.w, H = trim.h;
+  var ops = [];
+  var y = bigTitle ? H / 2 + 40 : H - 90;
+  lines.forEach(function (ln, i) {
+    ops.push({ t: 'text', x: W / 2, y: y - i * (bigTitle ? 34 : 20), size: bigTitle ? 26 : 12,
+      font: i === 0 && bigTitle ? 'bold' : 'reg', text: ln, align: 'center' });
+  });
+  return { width: W, height: H, ops: ops };
+}
+// Build a whole book: returns { pdf, pageCount, sudokus, wordSearches }
+function buildBook(opts, rng) {
+  var trim = TRIM_SIZES[opts.trim] || TRIM_SIZES['8.5x11'];
+  var pages = [];
+  var sudokus = [], wordSearches = [];
+  var i;
+  if (opts.bookTitle) {
+    pages.push(layoutTextPage([opts.bookTitle, 'Puzzle Book'], trim, true));
+  }
+  for (i = 0; i < opts.sudokuCount; i++) {
+    var s = sudokuGenerate(opts.sudokuLevel, rng);
+    sudokus.push(s);
+    pages.push(layoutSudokuPage(s.puzzle, false, trim, 'Sudoku #' + (i + 1) + ' (' + SUDOKU_LEVELS[s.level].label + ')'));
+  }
+  // A grid can only hold so many words; rotate through the list so each
+  // puzzle uses a different subset when the list is longer than the capacity.
+  var wsCapacity = opts.wsSize >= 15 ? 24 : (opts.wsSize >= 12 ? 16 : 12);
+  for (i = 0; i < opts.wordSearchCount; i++) {
+    var subset = opts.words;
+    if (opts.words.length > wsCapacity) {
+      subset = [];
+      for (var wi2 = 0; wi2 < wsCapacity; wi2++) subset.push(opts.words[(i * wsCapacity + wi2) % opts.words.length]);
+    }
+    var ws = wordSearchGenerate(subset, opts.wsSize, rng, opts.wsBackward);
+    if (ws) {
+      wordSearches.push(ws);
+      pages.push(layoutWordSearchPage(ws, false, trim, 'Word Search #' + (i + 1), ws.words));
+    }
+  }
+  if (sudokus.length || wordSearches.length) {
+    pages.push(layoutTextPage(['Solutions'], trim, true));
+    sudokus.forEach(function (s2, idx) {
+      pages.push(layoutSudokuPage(s2.solution, true, trim, 'Sudoku #' + (idx + 1) + ' - Solution'));
+    });
+    wordSearches.forEach(function (w2, idx) {
+      pages.push(layoutWordSearchPage(w2, true, trim, 'Word Search #' + (idx + 1) + ' - Solution', null));
+    });
+  }
+  return { pdf: buildPdf(pages), pageCount: pages.length, sudokus: sudokus, wordSearches: wordSearches };
+}
+// === CORE END ===
+
+</script>
+<script>
+(function () {
+  var genBtn = document.getElementById('genBtn');
+  var dlBtn = document.getElementById('downloadBtn');
+  var status = document.getElementById('status');
+  var lastPdf = null, lastName = 'puzzle-book.pdf';
+  if (!TRIAL_BUILD) document.getElementById('trialBanner').style.display = 'none';
+
+  function parseWords(text) {
+    return text.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  }
+  function clampCount(v, max) { v = parseInt(v, 10); if (isNaN(v) || v < 0) v = 0; return Math.min(v, max); }
+
+  genBtn.addEventListener('click', function () {
+    var title = document.getElementById('bookTitle').value.trim();
+    var trim = document.getElementById('trim').value;
+    var sCount = clampCount(document.getElementById('sudokuCount').value, 500);
+    var sLevel = document.getElementById('sudokuLevel').value;
+    var wCount = clampCount(document.getElementById('wsCount').value, 500);
+    var wSize = parseInt(document.getElementById('wsSize').value, 10);
+    var wBack = document.getElementById('wsBackward').checked;
+    var words = parseWords(document.getElementById('wordList').value);
+    if (sCount === 0 && wCount === 0) { status.textContent = 'Please set at least one puzzle.'; return; }
+    if (wCount > 0 && words.length === 0) { status.textContent = 'Please enter at least one word for the word search puzzles.'; return; }
+
+    var note = '';
+    if (TRIAL_BUILD) {
+      var fixed = (title ? 1 : 0) + 1; // title page + Solutions title page
+      var maxPuzzles = Math.floor((TRIAL_PAGE_LIMIT - fixed) / 2);
+      if (maxPuzzles < 0) maxPuzzles = 0;
+      if (sCount + wCount > maxPuzzles) {
+        if (sCount >= maxPuzzles) { sCount = maxPuzzles; wCount = 0; }
+        else { wCount = maxPuzzles - sCount; }
+        note = ' Trial limit applied: the book was trimmed to ' + TRIAL_PAGE_LIMIT + ' pages.';
+      }
+    }
+    genBtn.disabled = true;
+    status.textContent = 'Generating... this can take a moment for large books.';
+    setTimeout(function () {
+      try {
+        var rng = makeRng((Date.now() % 2147483647) >>> 0);
+        var book = buildBook({
+          trim: trim, bookTitle: title,
+          sudokuCount: sCount, sudokuLevel: sLevel,
+          wordSearchCount: wCount, wsSize: wSize, wsBackward: wBack,
+          words: words
+        }, rng);
+        lastPdf = book.pdf;
+        lastName = (title ? title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() : 'puzzle-book') + '.pdf';
+        if (!lastName || lastName === '.pdf') lastName = 'puzzle-book.pdf';
+        status.textContent = 'Done: ' + book.pageCount + ' pages, ' + book.sudokus.length + ' sudoku and ' +
+          book.wordSearches.length + ' word search puzzles (solutions included).' + note;
+        dlBtn.style.display = 'inline-block';
+      } catch (e) {
+        status.textContent = 'Something went wrong while generating: ' + e.message;
+      }
+      genBtn.disabled = false;
+    }, 30);
+  });
+
+  dlBtn.addEventListener('click', function () {
+    if (!lastPdf) return;
+    var blob = new Blob([lastPdf], { type: 'application/pdf' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = lastName;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+  });
+})();
+</script>
+</body>
+</html>
