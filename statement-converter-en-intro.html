@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statement PDF Converter | Bank & Card Statement PDFs to CSV, QuickBooks and Xero</title>
+<meta name="description" content="A tool that converts bank and credit card statement PDFs into CSV, right inside your browser. Standard CSV, Excel CSV, plus QuickBooks and Xero import formats. Your statement data is never sent anywhere. One-time purchase, $19.99.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.7; color: #1a1a1a; }
+  h1 { font-size: 1.6em; line-height: 1.35; }
+  h2 { margin-top: 2.2em; border-bottom: 2px solid #ddd; padding-bottom: 4px; }
+  .price { font-weight: bold; font-size: 1.25em; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .note { color: #555; font-size: 0.92em; }
+  a { color: #0b5cad; }
+  .buy { display: inline-block; background: #0f6f5c; color: #fff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1.05em; }
+  .privacy { display: inline-block; background: #e7f4f0; color: #0a5747; border: 1px solid #bfe0d6; border-radius: 999px; padding: 3px 12px; font-size: 0.9em; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Statement PDF Converter</h1>
+<p>I built this tool for my own bookkeeping: it reads bank and credit card statement PDFs and turns them into a clean table of transactions (date, description, withdrawals, deposits, balance) that you can export as CSV — so you never have to retype a statement by hand again.</p>
+<p><span class="privacy">Your statement data is never sent anywhere — all conversion happens inside your browser.</span></p>
+
+<h2>What it does</h2>
+<ul>
+<li>Loads one or more bank or credit card statement PDFs and converts them into a list of transactions</li>
+<li>Four export formats: <strong>Standard CSV</strong>, <strong>Excel-ready CSV</strong>, <strong>QuickBooks format</strong> (the 3-column Date / Description / Amount bank import CSV), and <strong>Xero format</strong> (the bank statement import CSV: *Date, *Amount, Payee, Description, Reference, Cheque Number)</li>
+<li>Lets you review and fix every row on screen before exporting, with an automatic balance check (previous balance + deposits − withdrawals = this row's balance) that flags missed rows or shifted columns</li>
+<li>Handles statements whose amount columns are ordered differently, and dates in common formats (2026/11/03, 11/03/2026, Nov 3, 2026, and more)</li>
+</ul>
+
+<h2>How your data is handled</h2>
+<p>All conversion runs inside the browser you opened this tool in. The contents of your statements are never sent to my server or to any external service, and there is no mechanism that passes your statement data to an AI. Once you download the tool file and save it on your own computer, you can simply open that file each time you need it.</p>
+
+<h2>Free trial</h2>
+<p>Want to try it first? The free trial reads and shows every row, but CSV export is limited to the first 10 rows.</p>
+<p><a href="statement-converter-en-trial.html">Open the free trial</a></p>
+
+<h2>Get the full version</h2>
+<div class="card">
+<p><span class="price">$19.99</span> (one-time purchase)</p>
+<p>The full version has no row limit on exports. After purchase you are taken straight to the download page, where you can download the tool file. There is no subscription and no monthly fee.</p>
+<!-- STRIPE_USD_LINK -->
+<p><a class="buy" href="https://buy.stripe.com/6oU6oGh1J7262rP8bt5c40h">Buy now ($19.99)</a></p>
+<p class="note">Payment is handled on Stripe's secure checkout page. After payment you are redirected to the download page.</p>
+</div>
+
+<h2>Please note</h2>
+<ul>
+<li>Works with PDFs that contain selectable text. Scanned image-only PDFs cannot be read.</li>
+<li>Always compare the converted numbers against your original statement before using them. This tool does not make accounting judgments — it creates no journal entries and assigns no account categories.</li>
+<li>An internet connection is required while using the tool (to load the PDF parsing library). The contents of your statements themselves are never sent anywhere.</li>
+</ul>
+
+<p class="note">Seller: JP Market Lab (<a href="index.html">home</a>) / Contact: <a href="mailto:jpmarketlab@gmail.com">jpmarketlab@gmail.com</a></p>
+
+</body>
+</html>
