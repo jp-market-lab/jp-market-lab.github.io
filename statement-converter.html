@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>明細PDF変換ツール｜銀行・カード明細PDFをCSVに（freee・マネーフォワード形式対応）</title>
+<meta name="description" content="銀行・クレジットカードの利用明細PDFを、ブラウザの中だけでCSVに変換するツールです。通常CSVのほかfreee・マネーフォワードの明細取込形式に対応。明細データは外部に送信されません。買い切り¥2,980。">
+<style>
+  body { font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.7; color: #1a1a1a; }
+  h1 { font-size: 1.6em; line-height: 1.35; }
+  h2 { margin-top: 2.2em; border-bottom: 2px solid #ddd; padding-bottom: 4px; }
+  .price { font-weight: bold; font-size: 1.25em; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .note { color: #555; font-size: 0.92em; }
+  a { color: #0b5cad; }
+  .buy { display: inline-block; background: #0f6f5c; color: #fff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1.05em; }
+  .privacy { display: inline-block; background: #e7f4f0; color: #0a5747; border: 1px solid #bfe0d6; border-radius: 999px; padding: 3px 12px; font-size: 0.9em; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>明細PDF変換ツール</h1>
+<p>銀行・クレジットカードの利用明細PDFを読み取り、取引の表（日付・摘要・出金・入金・残高）に変換してCSVで書き出すツールです。経理のたびに明細を手で打ち直す作業をなくすために、私が自分の仕事用に作りました。</p>
+<p><span class="privacy">明細データは外部に送信されません（変換はすべてお使いのブラウザの中で行います）</span></p>
+
+<h2>できること</h2>
+<ul>
+<li>銀行明細・カード明細のPDFをまとめて読み取り、取引行の一覧に変換します</li>
+<li>書き出し形式は4種類：通常CSV、Excelでそのまま開けるCSV、<strong>freee形式</strong>（明細アップロード用）、<strong>マネーフォワード形式</strong>（明細取込用）</li>
+<li>読み取り結果は画面上で確認・修正できます。残高の検算（前の行の残高＋入金−出金＝この行の残高）で、読み落としや列のずれに気づけます</li>
+<li>西暦・和暦（令和・平成など）の日付、金額の列の並びが違う明細にも対応します</li>
+</ul>
+
+<h2>データの扱いについて</h2>
+<p>変換はすべてこのツールを開いたブラウザの中で行い、明細の内容が私のサーバーや外部のサービスに送られることはありません。本ツールはPDF解析のプログラムであり、明細データをAIに渡す仕組みも入っていません。ダウンロードしたファイルを自分のパソコンに保存しておけば、毎回そのファイルを開いて使えます。</p>
+
+<h2>無料お試し版</h2>
+<p>まず試したい方は、無料お試し版をお使いください。読み取りと確認は全行できますが、CSVへの書き出しは先頭の10行までです。</p>
+<p><a href="statement-converter-trial.html">無料お試し版を開く</a></p>
+
+<h2>完全版の購入</h2>
+<div class="card">
+<p><span class="price">¥2,980</span>（買い切り）</p>
+<p>完全版は書き出しの行数制限がありません。購入後、そのままダウンロードページに移動し、ツール本体のファイルをダウンロードできます。月額料金はありません。</p>
+<!-- STRIPE_PAYMENT_LINK: Stripeの支払いリンクが用意できたら、このボタンのリンク先を差し替える -->
+<p><a class="buy" href="mailto:jpmarketlab@gmail.com?subject=%E6%98%8E%E7%B4%B0PDF%E5%A4%89%E6%8F%9B%E3%83%84%E3%83%BC%E3%83%AB%E8%B3%BC%E5%85%A5">購入する（¥2,980）</a></p>
+<p class="note">※オンライン決済ページは準備中です。当面はメール（jpmarketlab@gmail.com）で購入を受け付けています。件名はそのままで送信してください。</p>
+</div>
+
+<h2>ご注意</h2>
+<ul>
+<li>文字として読み取れるPDFが対象です。スキャンした画像だけのPDFは読み取れません。</li>
+<li>読み取った数字が正しいかどうかは、必ず元の明細と見比べて確認してください。本ツールは仕訳や勘定科目の判断は行いません。</li>
+<li>ツールの動作にはインターネット接続が必要です（PDF解析ライブラリを読み込むため）。明細の内容そのものが外部へ送られることはありません。</li>
+</ul>
+
+<p class="note">販売者：JP Market Lab（<a href="index.html">トップページ</a>）／連絡先：<a href="mailto:jpmarketlab@gmail.com">jpmarketlab@gmail.com</a></p>
+
+</body>
+</html>
