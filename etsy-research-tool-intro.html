@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etsy Listing Research Tool — Collect Search Results to CSV on Your Own PC | JP Market Lab</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.7; color: #1a1a1a; }
+  h1 { font-size: 1.5em; line-height: 1.35; }
+  h2 { margin-top: 2em; border-bottom: 2px solid #ddd; padding-bottom: 4px; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .note { color: #555; font-size: 0.92em; }
+  .price { font-size: 1.6em; font-weight: 700; }
+  a { color: #0b5cad; }
+  .buy { display: inline-block; background: #0f6f5c; color: #fff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1.05em; }
+</style>
+</head>
+<body>
+
+<h1>Etsy Listing Research Tool — a keyword in, a price table out</h1>
+
+<p>I research products before I list anything, and the Etsy part of that research was always the same chore: search a keyword, then copy titles, prices and shop names into a spreadsheet one listing at a time. An hour of clicking to answer a simple question — what is already selling in this niche, and at what price? I built this tool to turn that hour into about a minute.</p>
+
+<h2>What it does</h2>
+<ul>
+<li><strong>Collects public Etsy search results for any keyword</strong> — title, price, shop name, and the favorites count when Etsy shows it, each with a link to the listing.</li>
+<li><strong>Reads page after page for you</strong> — up to 10 result pages per search, fetched one at a time with a pause in between, the way a person browsing would.</li>
+<li><strong>Sortable table, one-click CSV</strong> — click the Price column to see the cheapest and the most expensive at a glance, then download the whole table as a CSV for your spreadsheet.</li>
+<li><strong>No per-run fees, ever</strong> — hosted scrapers charge you every time you run a search. This tool runs on your own computer, so a search costs you nothing whether you run one a week or fifty a day.</li>
+</ul>
+
+<h2>It runs on your PC, not on my server</h2>
+<p>The tool is a small program you keep. Double-click to start it, and a research page opens in your browser. When you press Search, the listings are collected from your connection, on the spot — I never see your keywords, and nothing is gathered on any server in between. There is no account to make and nothing to log in to.</p>
+
+<h2>What you need</h2>
+<p>A computer with Python 3.8 or newer installed (free from python.org — on Windows, tick "Add Python to PATH" during installation). Start files are included for Windows, Mac and Linux, and the included README walks you through the first run.</p>
+
+<h2>Free version</h2>
+<p>The free version is the real tool, limited to 20 listings per search — enough to see exactly how it works on your own keywords.</p>
+<p><a href="etsy-research-tool-free.zip">Download the free version (ZIP)</a></p>
+
+<h2>Full version</h2>
+<div class="card">
+<p><span class="price">$29.99</span> (one-time purchase)</p>
+<p>The full version removes the 20-listing limit. No subscription, no per-run credits, no usage meter — pay once and run as many searches as you like. After payment you are taken straight to the download page.</p>
+<!-- STRIPE_USD_LINK -->
+<p><a class="buy" href="https://buy.stripe.com/14A28qeTBgCGeaxbnF5c40m">Buy now ($29.99)</a></p>
+<p class="note">Payment is handled by Stripe. One honest note: Etsy sometimes shows a bot check to automated page loads. If that happens, the tool shows what it collected so far and tells you — trying again later, from a normal home connection, usually works. Prices and favorites are read from the public search page, exactly as a visitor sees them at that moment.</p>
+</div>
+
+<p class="note">Seller: JP Market Lab. If anything does not work, contact me at <a href="mailto:jpmarketlab@gmail.com">jpmarketlab@gmail.com</a> and I will sort it out.</p>
+
+</body>
+</html>
