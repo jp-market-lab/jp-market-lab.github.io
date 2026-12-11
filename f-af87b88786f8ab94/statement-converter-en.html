@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statement PDF to CSV Converter | Bank & Card Statements to CSV, QuickBooks and Xero</title>
+<style>
+  :root{
+    --ink:#1d2733; --sub:#5a6a7a; --line:#d5dde5; --bg:#f4f6f8;
+    --accent:#0f6f5c; --accent-dark:#0a5747; --warn:#b3541e; --warn-bg:#fdf1e7;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;}
+  header{background:var(--card);border-bottom:1px solid var(--line);}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px;}
+  header .wrap{padding-top:22px;padding-bottom:18px;}
+  h1{font-size:22px;margin:0 0 6px;}
+  .lead{color:var(--sub);font-size:14px;margin:0;}
+  .privacy{display:inline-block;margin-top:10px;background:#e7f4f0;color:var(--accent-dark);
+    border:1px solid #bfe0d6;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;}
+  main .wrap{padding-top:20px;padding-bottom:40px;}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px;}
+  section.card h2{font-size:16px;margin:0 0 12px;border-left:4px solid var(--accent);padding-left:8px;}
+  #drop{border:2px dashed #9fb4c4;border-radius:10px;padding:34px 16px;text-align:center;color:var(--sub);
+    cursor:pointer;transition:background .15s,border-color .15s;}
+  #drop:hover,#drop.over{background:#eef6f3;border-color:var(--accent);}
+  #drop strong{color:var(--ink);font-size:16px;display:block;margin-bottom:4px;}
+  .opts{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:16px;font-size:14px;}
+  .opts label{display:flex;align-items:center;gap:6px;}
+  .opts input[type="number"]{width:90px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;}
+  .opts input[type="text"]{width:180px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;}
+  .opts select{padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;}
+  #status{margin-top:12px;font-size:14px;white-space:pre-wrap;}
+  .err{color:#a11;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th,td{border:1px solid var(--line);padding:4px 6px;vertical-align:top;}
+  th{background:#eef2f5;text-align:left;font-weight:600;white-space:nowrap;}
+  td input{width:100%;border:none;background:transparent;font:inherit;padding:2px;}
+  td input:focus{outline:2px solid var(--accent);background:#fff;}
+  td.num input{text-align:right;}
+  td.chk{white-space:nowrap;text-align:center;}
+  .rowbad{background:var(--warn-bg);}
+  .del{border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;padding:2px 8px;font-size:12px;}
+  .del:hover{background:#fbeaea;}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+  button.act{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:600;}
+  button.act:hover{background:var(--accent-dark);}
+  button.sub{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13.5px;cursor:pointer;}
+  button.sub:hover{background:#eef2f5;}
+  .mapgrid{display:flex;flex-wrap:wrap;gap:12px 20px;font-size:14px;margin-bottom:6px;}
+  .mapgrid label{display:flex;align-items:center;gap:6px;}
+  .mapgrid select{padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;}
+  details{margin-top:12px;}
+  summary{cursor:pointer;font-size:14px;color:var(--sub);}
+  #rawlines{background:#0f1720;color:#cfe3d8;border-radius:8px;padding:12px;font-size:12px;
+    max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin-top:8px;}
+  #preview{width:100%;min-height:130px;border:1px solid var(--line);border-radius:8px;padding:10px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#fbfcfd;}
+  .note{font-size:13px;color:var(--sub);}
+  .summary-num{font-size:14px;margin:6px 0;}
+  footer{color:var(--sub);font-size:12.5px;padding:0 0 34px;}
+  [hidden]{display:none !important;}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Statement PDF → CSV Converter</h1>
+    <p class="lead">I built this tool to turn bank and credit card statement PDFs into a clean table of transactions (date, description, withdrawals, deposits, balance). Export as a standard CSV, an Excel-ready CSV, or files formatted for import into QuickBooks and Xero.</p>
+    <span class="privacy">Your statement data never leaves your device — all conversion happens inside your browser.</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+
+    <section class="card" id="step1">
+      <h2>1. Choose your statement PDF</h2>
+      <div id="drop">
+        <strong>Drop your PDF file here</strong>
+        or click to choose files (you can load several PDFs at once)
+      </div>
+      <input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+      <div class="opts">
+        <label>Statement type
+          <select id="opt-type">
+            <option value="auto">Auto-detect</option>
+            <option value="bank">Bank statement</option>
+            <option value="card">Credit card statement</option>
+          </select>
+        </label>
+        <label>Year to use when a date has no year
+          <input type="number" id="opt-year" value="2026" min="1990" max="2100">
+        </label>
+      </div>
+      <div id="status"></div>
+      <p class="note">Works with PDFs that contain selectable text. Scanned image-only PDFs cannot be read. Only the PDF parsing library (pdf.js) is loaded from a CDN — the contents of your statements are never sent anywhere.</p>
+    </section>
+
+    <section class="card" id="step2" hidden>
+      <h2>2. Review and fix the results</h2>
+      <p class="summary-num" id="rowcount"></p>
+      <div class="mapgrid">
+        <span style="font-weight:600;">Column mapping (change this if your statement orders the amounts differently)</span>
+        <label>Amount to treat as withdrawals
+          <select id="map-debit"><option value="auto">Auto-detect</option><option value="0">1st amount</option><option value="1">2nd amount</option><option value="2">3rd amount</option><option value="-1">None</option></select>
+        </label>
+        <label>Amount to treat as deposits
+          <select id="map-credit"><option value="auto">Auto-detect</option><option value="0">1st amount</option><option value="1">2nd amount</option><option value="2">3rd amount</option><option value="-1">None</option></select>
+        </label>
+        <label>Amount to treat as balance
+          <select id="map-balance"><option value="auto">Auto-detect</option><option value="0">1st amount</option><option value="1">2nd amount</option><option value="2">3rd amount</option><option value="-1">None</option></select>
+        </label>
+      </div>
+      <div class="toolbar">
+        <button class="sub" id="btn-sort">Sort by date (oldest first)</button>
+        <button class="sub" id="btn-add">Add a row</button>
+        <button class="sub" id="btn-recheck">Re-check balances</button>
+      </div>
+      <div style="overflow-x:auto;">
+      <table id="grid">
+        <thead><tr>
+          <th style="width:110px;">Date</th><th>Description</th>
+          <th style="width:110px;">Withdrawal</th><th style="width:110px;">Deposit</th>
+          <th style="width:120px;">Balance</th><th style="width:90px;">Check</th><th style="width:56px;">Delete</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+      <p class="note">You can edit any cell directly. The check verifies that "previous balance + deposits − withdrawals = this row's balance" and only appears for statements that have a balance column. A mismatch usually means a missed row or a shifted column.</p>
+      <details>
+        <summary>Rows that could not be imported (<span id="rawcount">0</span>)</summary>
+        <div id="rawlines"></div>
+      </details>
+    </section>
+
+    <section class="card" id="step3" hidden>
+      <h2>3. Export the CSV</h2>
+      <div class="toolbar">
+        <button class="act" data-fmt="normal">Standard CSV</button>
+        <button class="act" data-fmt="excel">Excel CSV</button>
+        <button class="act" data-fmt="quickbooks">QuickBooks CSV</button>
+        <button class="act" data-fmt="xero">Xero CSV</button>
+      </div>
+      <p class="note">QuickBooks format is the 3-column bank import CSV (Date, Description, Amount) with MM/DD/YYYY dates. Xero format is the bank statement import CSV (*Date, *Amount, Payee, Description, Reference, Cheque Number) with DD/MM/YYYY dates. In both, amounts are positive for money in and negative for money out. Please check the preview below before importing.</p>
+      <textarea id="preview" readonly placeholder="Click a format button and the export will be shown here"></textarea>
+    </section>
+
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    Always compare the numbers against your original statement before using them. This tool does not make accounting judgments — it creates no journal entries and assigns no account categories.
+  </div>
+</footer>
+<script>
+/*__PARSER_START__*/
+/* ===== 純粋な変換ロジック（DOMに依存しない。テストからも読み込める） ===== */
+
+/* 全角→半角などの正規化 */
+function normalizeText(s){
+  if(!s) return '';
+  s = String(s);
+  s = s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  s = s.replace(/[Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  s = s.replace(/，/g, ',').replace(/．/g, '.').replace(/／/g, '/')
+       .replace(/[－−―]/g, '-').replace(/　/g, ' ');
+  return s;
+}
+
+const ERA = { '令和': 2018, '平成': 1988, '昭和': 1925, '大正': 1911, '明治': 1867 };
+const MONTHS = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, sept:9, oct:10, nov:11, dec:12 };
+
+function validDate(y, m, d){
+  return y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+}
+function fmtDate(y, m, d){
+  const p = n => String(n).padStart(2, '0');
+  return y + '/' + p(m) + '/' + p(d);
+}
+
+/* 行テキストから日付を探す。見つかれば {start,end,text(YYYY/MM/DD)} */
+function findDate(rawLine, defaultYear){
+  const line = normalizeText(rawLine);
+  const patterns = [
+    { re: /(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/, f: m => [+m[1], +m[2], +m[3]] },
+    { re: /(\d{4})年(\d{1,2})月(\d{1,2})日/, f: m => [+m[1], +m[2], +m[3]] },
+    { re: /(令和|平成|昭和|大正|明治)(元|\d{1,2})年(\d{1,2})月(\d{1,2})日/,
+      f: m => [ERA[m[1]] + (m[2] === '元' ? 1 : +m[2]), +m[3], +m[4]] },
+    { re: /\bR(\d{1,2})\.(\d{1,2})\.(\d{1,2})\b/i, f: m => [2018 + (+m[1]), +m[2], +m[3]] },
+    { re: /\bH(\d{1,2})\.(\d{1,2})\.(\d{1,2})\b/i, f: m => [1988 + (+m[1]), +m[2], +m[3]] },
+    { re: /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/, f: m => [+m[3], +m[1], +m[2]] }, /* 米式 M/D/Y */
+    { re: /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/i,
+      f: m => [+m[3], MONTHS[m[1].toLowerCase()], +m[2]] },
+    { re: /(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?,?\s+(\d{4})/i,
+      f: m => [+m[3], MONTHS[m[2].toLowerCase()], +m[1]] },
+    { re: /(\d{1,2})月(\d{1,2})日/, f: m => [defaultYear, +m[1], +m[2]] },
+    { re: /(?<![\d\/\-.])(\d{1,2})\/(\d{1,2})(?![\d\/\-.])/, f: m => [defaultYear, +m[1], +m[2]] },
+  ];
+  for(const p of patterns){
+    const m = p.re.exec(line);
+    if(m){
+      const [y, mo, d] = p.f(m);
+      if(validDate(y, mo, d)) return { start: m.index, end: m.index + m[0].length, text: fmtDate(y, mo, d) };
+    }
+  }
+  return null;
+}
+
+/* 金額らしいトークンを探す。戻り値: [{value, start, end}]（valueは符号付き数値） */
+function findAmounts(text){
+  const res = [];
+  const re = /[△▲]?\s*\(?\s*-?\s*\d[\d,]*(?:\.\d+)?\s*\)?\s*円?/g;
+  let m;
+  while((m = re.exec(text)) !== null){
+    const raw = m[0];
+    const hasComma = raw.includes(',');
+    const hasYen = /円/.test(raw);
+    const numPart = raw.replace(/[^\d.]/g, '');
+    if(!numPart) continue;
+    const dot = numPart.indexOf('.');
+    const intPart = dot >= 0 ? numPart.slice(0, dot) : numPart;
+    const decPart = dot >= 0 ? numPart.slice(dot + 1) : '';
+    const hasDecimal = decPart.length > 0;
+    /* 金額として採用する条件：カンマ区切り／小数／円表記／4桁以上／3桁 */
+    if(!(hasComma || hasDecimal || hasYen || intPart.length >= 3)) continue;
+    /* カンマも小数も無い素の4桁は西暦の可能性が高いので除外 */
+    if(!hasComma && !hasDecimal && !hasYen && intPart.length === 4){
+      const v = parseInt(intPart, 10);
+      if(v >= 1900 && v <= 2099) continue;
+    }
+    /* カンマも小数も無い5桁以上は口座番号などの可能性が高いので除外 */
+    if(!hasComma && !hasDecimal && !hasYen && intPart.length >= 5) continue;
+    let value = parseFloat(numPart);
+    if(isNaN(value)) continue;
+    const neg = /[△▲]/.test(raw) || /-\s*\d/.test(raw) || (/\(/.test(raw) && /\)/.test(raw));
+    if(neg) value = -Math.abs(value);
+    /* 列の判定に使う開始位置は、空白や符号ではなく最初の数字の位置にする */
+    const lead = raw.search(/\d/);
+    res.push({ value, start: m.index + (lead >= 0 ? lead : 0), end: m.index + raw.length,
+               removeStart: m.index, removeEnd: m.index + raw.length });
+  }
+  return res;
+}
+
+/* 見出し行から列の位置（x中心）を推定する */
+const HEADER_KEYS = {
+  debit:   ['お支払金額', 'お支払い金額', '支払金額', '出金額', '出金', 'Debit', 'DEBIT', 'Withdrawal'],
+  credit:  ['お預り金額', 'お預かり金額', 'お預け金額', '預入金額', '入金額', '入金', 'Credit', 'CREDIT', 'Deposit'],
+  balance: ['差引残高', 'お取引後残高', '現在残高', '残高', 'Balance', 'BALANCE'],
+  amount:  ['ご利用金額', '利用金額', 'お支払い金額（税込）', '金額', 'Amount', 'AMOUNT'],
+};
+function detectHeader(line){
+  if(!line || !line.segments || line.segments.length === 0) return null;
+  const found = {};
+  for(const seg of line.segments){
+    const t = normalizeText(seg.text);
+    if(!t.trim()) continue;
+    /* 1つの要素からは、最も具体的に一致した列を1つだけ取る
+       （「お支払金額」が「金額」にも一致して二重に数えるのを防ぐ） */
+    let bestKind = null, bestLen = 0;
+    for(const kind of ['debit', 'credit', 'balance', 'amount']){
+      for(const k of HEADER_KEYS[kind]){
+        if(t.includes(k) && k.length > bestLen){ bestLen = k.length; bestKind = kind; }
+      }
+    }
+    if(bestKind && found[bestKind] === undefined){
+      found[bestKind] = seg.x + (seg.w || 0) / 2;
+    }
+  }
+  /* 残高だけの行などは見出しとみなさない。2種類以上の列がそろった場合のみ採用 */
+  return Object.keys(found).length >= 2 ? found : null;
+}
+
+/* 金額トークンの文字位置が、どのセグメント（列）にあるか */
+function amountColumnX(line, charStart){
+  if(!line.segments) return null;
+  for(const seg of line.segments){
+    if(charStart >= seg.start && charStart < seg.end) return seg.x + (seg.w || 0) / 2;
+  }
+  /* セグメント間（タブ位置）にある場合は最も近い後ろのセグメント */
+  let best = null;
+  for(const seg of line.segments){
+    if(seg.start >= charStart){ best = seg; break; }
+  }
+  if(best) return best.x + (best.w || 0) / 2;
+  const last = line.segments[line.segments.length - 1];
+  return last ? last.x + (last.w || 0) / 2 : null;
+}
+
+const CREDIT_WORDS = /(給与|賞与|ボーナス|利息|配当|返金|還付|キャッシュバック|入金|受取|受取り|振替入金|年金)/;
+const DEBIT_WORDS  = /(支払|お支払|引落|引き落とし|出金|手数料|口座振替|カード|公共料金|税金|保険料|家賃|ローン)/;
+const SKIP_WORDS   = /^(繰越|繰り越し|前月繰越|前日繰越|月初残高|前月末残高|合計|小計|総計|お支払合計|ご利用合計|今回のお支払|お支払い予定|残高|Opening Balance|Closing Balance|Balance Brought|Balance Carried|Brought Forward|Carried Forward)/i;
+
+/*
+ * 行群を取引行に変換する。
+ * lines: [{text, segments:[{text,x,w,start,end}], page}]
+ * options: {defaultYear, type:'auto'|'bank'|'card', mapping:{debit,credit,balance}}
+ *   mapping の値は 'auto' | 0 | 1 | 2 | -1（金額の出現順インデックス／なし）
+ * 戻り値: {rows:[{date,description,debit,credit,balance,amounts,raw,page}], skipped:[{raw,reason,page}]}
+ */
+function parseStatement(lines, options){
+  const opts = Object.assign({ defaultYear: 2026, type: 'auto', mapping: { debit: 'auto', credit: 'auto', balance: 'auto' } }, options || {});
+  const rows = [], skipped = [];
+  let header = null;
+
+  for(const line of lines){
+    const rawText = line.text || '';
+    const text = normalizeText(rawText);
+    if(!text.trim()) continue;
+
+    /* 日付を含む行は見出しではない（「お支払日：…日　お支払金額：…円」のような案内行を誤認しない） */
+    const h = detectHeader(line);
+    if(h && !findDate(text, opts.defaultYear)){ header = h; continue; }
+
+    const date = findDate(text, opts.defaultYear);
+    if(!date){
+      if(findAmounts(text).length > 0) skipped.push({ raw: rawText, reason: 'No date found', page: line.page });
+      continue;
+    }
+    /* 日付と時刻を同長の空白に置き換えた残りから金額を探す（文字位置をずらさない） */
+    let rest = text.slice(0, date.start) + ' '.repeat(date.end - date.start) + text.slice(date.end);
+    rest = rest.replace(/\d{1,2}:\d{2}(:\d{2})?/g, s => ' '.repeat(s.length));
+    const amounts = findAmounts(rest);
+    if(amounts.length === 0){
+      skipped.push({ raw: rawText, reason: 'No amount found', page: line.page });
+      continue;
+    }
+    /* 摘要 = 金額（符号を含む全体）を取り除いた残り */
+    let desc = rest;
+    const sortedDesc = amounts.slice().sort((a, b) => b.removeStart - a.removeStart);
+    for(const a of sortedDesc) desc = desc.slice(0, a.removeStart) + ' ' + desc.slice(a.removeEnd);
+    desc = desc.replace(/[\t]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s・:：|/,-]+|[\s・:：|,]+$/g, '').trim();
+
+    if(SKIP_WORDS.test(desc) && amounts.length <= 2){
+      skipped.push({ raw: rawText, reason: 'Total / carried-forward row', page: line.page });
+      continue;
+    }
+    /* 「お支払日：…　お支払金額：…円」のような、取引ではない案内行 */
+    if(/(お支払日|ご請求日|お支払金額|ご請求金額|お支払い予定額|ご請求予定額)/.test(desc)){
+      skipped.push({ raw: rawText, reason: 'Information row (dates and amounts notice)', page: line.page });
+      continue;
+    }
+
+    const vals = amounts.map(a => a.value);
+    let debit = '', credit = '', balance = '';
+
+    const applyMapping = (kind, v) => {
+      if(kind === 'debit') debit = v;
+      else if(kind === 'credit') credit = v;
+      else if(kind === 'balance') balance = v;
+    };
+
+    /* 列対応の指定がある金額は先に割り当てる */
+    const used = new Set();
+    for(const kind of ['debit', 'credit', 'balance']){
+      const mv = opts.mapping[kind];
+      if(mv !== 'auto' && mv !== undefined && mv !== null){
+        if(mv >= 0 && vals[mv] !== undefined){ applyMapping(kind, Math.abs(vals[mv])); used.add(mv); }
+      }
+    }
+
+    const restIdx = vals.map((v, i) => i).filter(i => !used.has(i));
+    const restVals = restIdx.map(i => vals[i]);
+
+    if(restVals.length > 0){
+      /* 位置情報による割り当て（見出し行が取れている場合） */
+      let assignedByPos = false;
+      if(header && line.segments && line.segments.length){
+        const kinds = Object.keys(header);
+        const taken = {};
+        for(const i of restIdx){
+          const a = amounts[i];
+          /* rest 内の文字位置 → 元の行テキスト上の位置へ概算（日付除去でずれるため、金額の出現順で対応づけ） */
+          const x = amountColumnX(line, a.start);
+          if(x === null) continue;
+          let bestKind = null, bestDist = Infinity;
+          for(const k of kinds){
+            if(taken[k]) continue;
+            if(opts.mapping[k] !== 'auto') continue;
+            const d = Math.abs(header[k] - x);
+            if(d < bestDist){ bestDist = d; bestKind = k; }
+          }
+          if(bestKind){
+            taken[bestKind] = true;
+            if(bestKind === 'amount'){
+              if(CREDIT_WORDS.test(desc) && !DEBIT_WORDS.test(desc)) credit = Math.abs(a.value);
+              else debit = Math.abs(a.value);
+            } else {
+              applyMapping(bestKind, Math.abs(a.value));
+            }
+            assignedByPos = true;
+          }
+        }
+        assignedByPos = Object.keys(taken).length > 0;
+      }
+
+      if(!assignedByPos){
+        /* 出現順による割り当て */
+        const isCard = opts.type === 'card';
+        if(restVals.length >= 3){
+          if(opts.mapping.debit === 'auto' && debit === '') debit = Math.abs(restVals[0]);
+          if(opts.mapping.credit === 'auto' && credit === '') credit = Math.abs(restVals[1]);
+          if(opts.mapping.balance === 'auto' && balance === '') balance = restVals[restVals.length - 1];
+        } else if(restVals.length === 2){
+          const amt = restVals[0];
+          if(opts.mapping.balance === 'auto' && balance === '') balance = restVals[1];
+          if(CREDIT_WORDS.test(desc) && !DEBIT_WORDS.test(desc)){
+            if(opts.mapping.credit === 'auto' && credit === '') credit = Math.abs(amt);
+          } else {
+            if(opts.mapping.debit === 'auto' && debit === '') debit = Math.abs(amt);
+          }
+        } else if(restVals.length === 1){
+          const amt = restVals[0];
+          if(/(残高|balance)/i.test(desc) && opts.mapping.balance === 'auto' && balance === '' && debit === '' && credit === ''){
+            balance = amt;
+          } else if(CREDIT_WORDS.test(desc) && !DEBIT_WORDS.test(desc)){
+            if(opts.mapping.credit === 'auto' && credit === '') credit = Math.abs(amt);
+          } else if(amt < 0){
+            if(opts.mapping.debit === 'auto' && debit === '') debit = Math.abs(amt);
+          } else {
+            if(opts.mapping.debit === 'auto' && debit === '') debit = amt;
+          }
+        }
+      }
+    }
+
+    rows.push({ date: date.text, description: desc, debit, credit, balance, amounts: vals, raw: rawText, page: line.page, check: '' });
+  }
+  return { rows, skipped };
+}
+
+/* 残高の検算。前の行の残高＋入金−出金＝この行の残高 かを確認し check を付ける */
+function verifyBalances(rows){
+  let prev = null;
+  for(const r of rows){
+    r.check = '';
+    const bal = r.balance === '' || r.balance === null || r.balance === undefined ? null : Number(r.balance);
+    const d = r.debit === '' ? 0 : Number(r.debit) || 0;
+    const c = r.credit === '' ? 0 : Number(r.credit) || 0;
+    if(bal !== null && prev !== null && (r.debit !== '' || r.credit !== '')){
+      const expected = prev + c - d;
+      r.check = (Math.abs(expected - bal) < 0.5) ? 'OK' : 'NG';
+    }
+    if(bal !== null) prev = bal;
+  }
+  return rows;
+}
+
+/* CSV文字列化 */
+function csvEscape(v){
+  const s = v === null || v === undefined ? '' : String(v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function csvJoin(rowsArr, eol){
+  return rowsArr.map(r => r.map(csvEscape).join(',')).join(eol);
+}
+function intOrBlank(v){
+  if(v === '' || v === null || v === undefined) return '';
+  const n = Number(v);
+  return isNaN(n) ? '' : String(Math.round(n));
+}
+
+/* 形式ごとのCSV生成。戻り値 {filename, content} */
+function moneyOrBlank(v){
+  if(v === '' || v === null || v === undefined) return '';
+  const n = Number(v);
+  return isNaN(n) ? '' : String(Math.round(n * 100) / 100);
+}
+function signedAmount(r){
+  if((r.credit === '' || r.credit === null || r.credit === undefined) &&
+     (r.debit === '' || r.debit === null || r.debit === undefined)) return '';
+  const c = Number(r.credit) || 0;
+  const d = Number(r.debit) || 0;
+  return String(Math.round((c - d) * 100) / 100);
+}
+function dateMDY(s){ /* YYYY/MM/DD -> MM/DD/YYYY */
+  const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(String(s || ''));
+  return m ? m[2].padStart(2, '0') + '/' + m[3].padStart(2, '0') + '/' + m[1] : s;
+}
+function dateDMY(s){ /* YYYY/MM/DD -> DD/MM/YYYY */
+  const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(String(s || ''));
+  return m ? m[3].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[1] : s;
+}
+function buildCSV(rows, format, extra){
+  const ex = extra || {};
+  if(format === 'normal'){
+    const body = [['Date', 'Description', 'Withdrawal', 'Deposit', 'Balance']]
+      .concat(rows.map(r => [r.date, r.description, intOrBlank(r.debit), intOrBlank(r.credit), intOrBlank(r.balance)]));
+    return { filename: 'statement.csv', content: csvJoin(body, '\n') + '\n' };
+  }
+  if(format === 'excel'){
+    const body = [['Date', 'Description', 'Withdrawal', 'Deposit', 'Balance']]
+      .concat(rows.map(r => [r.date, r.description, intOrBlank(r.debit), intOrBlank(r.credit), intOrBlank(r.balance)]));
+    return { filename: 'statement_excel.csv', content: '\ufeff' + csvJoin(body, '\r\n') + '\r\n' };
+  }
+  if(format === 'quickbooks'){
+    const body = [['Date', 'Description', 'Amount']]
+      .concat(rows.map(r => [dateMDY(r.date), r.description, signedAmount(r)]));
+    return { filename: 'statement_quickbooks.csv', content: csvJoin(body, '\n') + '\n' };
+  }
+  if(format === 'xero'){
+    const body = [['*Date', '*Amount', 'Payee', 'Description', 'Reference', 'Cheque Number']]
+      .concat(rows.map(r => [dateDMY(r.date), signedAmount(r), '', r.description, '', '']));
+    return { filename: 'statement_xero.csv', content: csvJoin(body, '\n') + '\n' };
+  }
+  throw new Error('unknown format: ' + format);
+}
+
+/* pdf.js のテキストアイテム群を行にまとめる */
+function buildLines(items){
+  const sorted = items.slice().sort((a, b) => (b.y - a.y) || (a.x - b.x));
+  const groups = [];
+  for(const it of sorted){
+    if(!it.str) continue;
+    const last = groups[groups.length - 1];
+    if(last && Math.abs(it.y - last.y) <= 2.5) last.items.push(it);
+    else groups.push({ y: it.y, items: [it] });
+  }
+  return groups.map(g => {
+    const its = g.items.slice().sort((a, b) => a.x - b.x);
+    let text = '';
+    const segs = [];
+    its.forEach((it, i) => {
+      if(i > 0){
+        const prev = its[i - 1];
+        const gap = it.x - (prev.x + (prev.w || 0));
+        if(gap > 4) text += '\t';
+      }
+      const start = text.length;
+      text += it.str;
+      segs.push({ text: it.str, x: it.x, w: it.w || 0, start, end: text.length });
+    });
+    return { text, segments: segs };
+  });
+}
+/*__PARSER_END__*/
+</script>
+<script>
+/* ===== 画面側の処理 ===== */
+(function(){
+  'use strict';
+  if(window.pdfjsLib){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  const $ = id => document.getElementById(id);
+  const drop = $('drop'), fileInput = $('file'), status = $('status');
+  let allLines = [];        /* 読み込んだ全行（再判定用に保持） */
+  let currentRows = [];     /* 現在の取引行 */
+  let lastSkipped = [];
+
+  function setStatus(msg, isErr){
+    status.textContent = msg || '';
+    status.className = isErr ? 'err' : '';
+  }
+
+  function currentOptions(){
+    const mv = id => { const v = $(id).value; return v === 'auto' ? 'auto' : parseInt(v, 10); };
+    return {
+      defaultYear: parseInt($('opt-year').value, 10) || 2026,
+      type: $('opt-type').value,
+      mapping: { debit: mv('map-debit'), credit: mv('map-credit'), balance: mv('map-balance') },
+    };
+  }
+
+  async function readPDF(file){
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const lines = [];
+    for(let p = 1; p <= pdf.numPages; p++){
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      const items = tc.items.map(it => ({
+        str: it.str,
+        x: it.transform[4],
+        y: it.transform[5],
+        w: it.width || 0,
+      }));
+      for(const L of buildLines(items)){ L.page = p; lines.push(L); }
+    }
+    return lines;
+  }
+
+  async function handleFiles(files){
+    if(!window.pdfjsLib){
+      setStatus('Failed to load the PDF parsing library. Check your connection and reload the page.', true);
+      return;
+    }
+    const pdfs = Array.from(files).filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+    if(pdfs.length === 0){ setStatus('No PDF file selected.', true); return; }
+    setStatus('Reading…');
+    try{
+      for(const f of pdfs){
+        const lines = await readPDF(f);
+        if(lines.length === 0){
+          setStatus('Could not read any text from "' + f.name + '". Scanned image-only PDFs are not supported.', true);
+          return;
+        }
+        allLines = allLines.concat(lines);
+      }
+      reparse();
+      setStatus(pdfs.map(f => f.name).join(', ') + ' loaded.');
+    }catch(e){
+      setStatus('Failed to read the file: ' + (e && e.message ? e.message : e), true);
+    }
+  }
+
+  function reparse(){
+    const { rows, skipped } = parseStatement(allLines, currentOptions());
+    currentRows = verifyBalances(rows);
+    lastSkipped = skipped;
+    render();
+  }
+
+  function render(){
+    $('step2').hidden = currentRows.length === 0 && lastSkipped.length === 0;
+    $('step3').hidden = currentRows.length === 0;
+    $('rowcount').textContent = 'Imported transactions: ' + currentRows.length + ' rows / Not imported: ' + lastSkipped.length + ' rows';
+    const tb = document.querySelector('#grid tbody');
+    tb.innerHTML = '';
+    currentRows.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      if(r.check === 'NG') tr.className = 'rowbad';
+      const mk = (val, field, cls) => {
+        const td = document.createElement('td');
+        if(cls) td.className = cls;
+        const inp = document.createElement('input');
+        inp.value = val === '' || val === null || val === undefined ? '' : String(val);
+        inp.addEventListener('input', () => { currentRows[idx][field] = inp.value; });
+        inp.addEventListener('change', () => { verifyBalances(currentRows); render(); });
+        td.appendChild(inp);
+        return td;
+      };
+      tr.appendChild(mk(r.date, 'date'));
+      tr.appendChild(mk(r.description, 'description'));
+      tr.appendChild(mk(r.debit, 'debit', 'num'));
+      tr.appendChild(mk(r.credit, 'credit', 'num'));
+      tr.appendChild(mk(r.balance, 'balance', 'num'));
+      const chk = document.createElement('td');
+      chk.className = 'chk';
+      chk.textContent = r.check === 'OK' ? '✓ OK' : (r.check === 'NG' ? '⚠ Mismatch' : '―');
+      tr.appendChild(chk);
+      const del = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.className = 'del'; btn.textContent = 'Delete';
+      btn.addEventListener('click', () => { currentRows.splice(idx, 1); verifyBalances(currentRows); render(); });
+      del.appendChild(btn);
+      tr.appendChild(del);
+      tb.appendChild(tr);
+    });
+    $('rawcount').textContent = String(lastSkipped.length);
+    $('rawlines').textContent = lastSkipped.map(s => '(' + s.reason + ') ' + s.raw.replace(/\t/g, ' | ')).join('\n');
+  }
+
+  drop.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => { handleFiles(fileInput.files); fileInput.value = ''; });
+  ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+
+  ['map-debit', 'map-credit', 'map-balance', 'opt-type', 'opt-year'].forEach(id => {
+    $(id).addEventListener('change', () => { if(allLines.length) reparse(); });
+  });
+
+  $('btn-sort').addEventListener('click', () => {
+    currentRows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    verifyBalances(currentRows);
+    render();
+  });
+  $('btn-add').addEventListener('click', () => {
+    currentRows.push({ date: '', description: '', debit: '', credit: '', balance: '', amounts: [], raw: '', page: 0, check: '' });
+    render();
+  });
+  $('btn-recheck').addEventListener('click', () => { verifyBalances(currentRows); render(); });
+
+  document.querySelectorAll('#step3 button[data-fmt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fmt = btn.getAttribute('data-fmt');
+      const out = buildCSV(currentRows, fmt, {});
+      $('preview').value = out.content.replace(/^﻿/, '');
+      const blob = new Blob([out.content], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = out.filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    });
+  });
+})();
+</script>
+</body>
+</html>
