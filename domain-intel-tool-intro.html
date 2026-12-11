@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain Intel Tool — Bulk Domain Expiry, Registrar, DNS & SSL Checker | JP Market Lab</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.7; color: #1a1a1a; }
+  h1 { font-size: 1.5em; line-height: 1.35; }
+  h2 { margin-top: 2em; border-bottom: 2px solid #ddd; padding-bottom: 4px; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .note { color: #555; font-size: 0.92em; }
+  .price { font-size: 1.6em; font-weight: 700; }
+  a { color: #0b5cad; }
+  .buy { display: inline-block; background: #0f6f5c; color: #fff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1.05em; }
+</style>
+</head>
+<body>
+
+<h1>Domain Intel Tool — every domain you own, checked in one paste</h1>
+
+<p>I keep my domains at more than one registrar, and the renewal reminders were a mess — one inbox rule missed one email, and I nearly lost a domain I actually use. Checking SSL expiry dates meant opening every site one by one. I built this tool so I can paste my whole list once and see everything that needs attention, sorted by how soon it expires.</p>
+
+<h2>What it does</h2>
+<ul>
+<li><strong>Bulk check in one paste</strong> — drop in a list of domains (plain domains or full URLs, one per line) and get a single table back. No clicking through registrar accounts one at a time.</li>
+<li><strong>Expiry date and days left</strong> — pulled from the public RDAP registration record, together with the registrar and registration date.</li>
+<li><strong>DNS status</strong> — live A, NS and MX records for each domain, so you can spot a domain that is registered but pointing nowhere.</li>
+<li><strong>SSL certificate check</strong> — the certificate's issuer and expiry date, read directly from each site, with its own days-left count.</li>
+<li><strong>Expiry watchlist</strong> — save the domains you care about and re-check them any time. The list is sorted by days left, and rows under 30 and 90 days are highlighted, so a renewal never sneaks up on you.</li>
+<li><strong>CSV export</strong> — one click downloads the full table, ready for a spreadsheet or a report to a client.</li>
+</ul>
+
+<h2>Runs on your computer, not on my server</h2>
+<p>The tool is a small program that runs on your own machine and opens a local page in your browser. It reads only public records — RDAP registration data, DNS, and each site's own SSL certificate — queried directly from your computer. Your domain list is never sent to me or to any server I run, and the watchlist is stored in a file on your own disk. Queries are spaced out on purpose, so the tool stays gentle on the public RDAP services.</p>
+<p class="note">You will need Python 3.8 or newer (free from python.org). It works on Windows, macOS and Linux, uses only the standard library, and there is nothing else to install.</p>
+
+<h2>Honest limits</h2>
+<p class="note">A few country-code TLDs do not publish RDAP data; for those domains the expiry and registrar cells say so, while DNS and SSL results still come through. A domain with no web server on port 443 has no SSL certificate to read. And for a critical renewal, always confirm inside your registrar account as well — this tool reads the public record.</p>
+
+<h2>Free version</h2>
+<p>The free version checks up to 10 domains per run, with the same table, CSV export and watchlist. If your list is longer than that, the full version removes the limit.</p>
+<p><a href="domain-intel-tool-free.zip">Download the free version (ZIP)</a></p>
+
+<h2>Full version</h2>
+<div class="card">
+<p><span class="price">$29.99</span> (one-time purchase)</p>
+<p>No subscription and no per-domain credits — pay once and check as often as you like. Most domain-data services charge every month; this one is a tool you keep.</p>
+<!-- STRIPE_USD_LINK -->
+<p><a class="buy" href="https://buy.stripe.com/eVq7sK26P86ac2pezR5c40n">Buy now ($29.99)</a></p>
+<p class="note">Payment is handled by Stripe. After payment you are taken straight to the download page.</p>
+</div>
+
+<p class="note">Seller: JP Market Lab. If anything does not work, contact me at <a href="mailto:jpmarketlab@gmail.com">jpmarketlab@gmail.com</a> and I will sort it out.</p>
+
+</body>
+</html>
