@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POD Image Tool — Mockups & Print-Size Batch Export | JP Market Lab</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.6; color: #1a1a1a; }
+  h1 { font-size: 1.45em; line-height: 1.35; }
+  h2 { margin-top: 1.8em; border-bottom: 2px solid #ddd; padding-bottom: 4px; font-size: 1.15em; }
+  .note { color: #555; font-size: 0.92em; }
+  .freebar { background: #fff6e0; border: 1px solid #e3c766; border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  #drop { border: 2px dashed #999; border-radius: 10px; padding: 34px 16px; text-align: center; color: #444; cursor: pointer; }
+  #drop.over { border-color: #0f6f5c; background: #eefaf6; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; }
+  .col { flex: 1 1 300px; min-width: 280px; }
+  canvas.preview { width: 100%; max-width: 460px; border: 1px solid #ccc; border-radius: 8px; background: #eee; }
+  .tabs button, .btn { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid #bbb; background: #f4f4f4; cursor: pointer; margin: 0 6px 8px 0; }
+  .tabs button.active { background: #0f6f5c; color: #fff; border-color: #0f6f5c; }
+  .btn.primary { background: #0f6f5c; color: #fff; border-color: #0f6f5c; font-weight: 700; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  label.size { display: block; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; margin: 8px 0; }
+  label.size.locked { opacity: 0.55; }
+  .locktag { color: #a33; font-weight: 700; font-size: 0.85em; }
+  select, input[type="color"] { font: inherit; }
+  #thumb { max-width: 220px; max-height: 220px; border: 1px solid #ccc; border-radius: 6px; background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/16px 16px; }
+  #status { margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>POD Image Tool</h1>
+<p>One design in — mockups and every print size you need out. I built this for print-on-demand sellers (Printful, Printify, Amazon Merch, Etsy POD and similar) who are tired of resizing the same artwork by hand for every product.</p>
+<p><strong>Your design never leaves your device.</strong> Everything runs in this page, in your browser. Nothing is uploaded to any server — you can even use it offline once the page has loaded.</p>
+
+<div class="freebar" id="freebar">
+  <strong>Free version:</strong> mockups are watermarked and batch export covers the first 2 print sizes.
+  The <a href="pod-image-tool-intro.html">full version</a> unlocks every size and removes the watermark — one-time purchase, no subscription.
+</div>
+
+<h2>1. Load your design</h2>
+<div id="drop">Click here or drop your design file (PNG with transparency works best; JPG also accepted)</div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" style="display:none">
+<p id="fileinfo" class="note">No file loaded yet.</p>
+<p><img id="thumb" alt="" style="display:none"></p>
+
+<h2>2. Mockup preview</h2>
+<div class="row">
+  <div class="col">
+    <div class="tabs">
+      <button data-mock="tshirt" class="active">T-Shirt</button>
+      <button data-mock="tote">Tote Bag</button>
+      <button data-mock="poster">Poster</button>
+    </div>
+    <canvas id="mock" class="preview" width="900" height="900"></canvas>
+  </div>
+  <div class="col">
+    <p><label>Design size on product: <input type="range" id="mockscale" min="40" max="140" value="100"> <span id="mockscaleval">100%</span></label></p>
+    <p><button class="btn" id="dlmock" disabled>Download this mockup (PNG)</button></p>
+    <p class="note">The mockup backgrounds are simple built-in illustrations, meant for quick listing previews. The print files below are exported from your original design at full resolution.</p>
+  </div>
+</div>
+
+<h2>3. Batch export — print sizes</h2>
+<div class="row">
+  <div class="col">
+    <p><label>Fit mode:
+      <select id="fitmode">
+        <option value="fit">Fit — whole design visible, transparent margins</option>
+        <option value="fill">Fill — cover the canvas, edges cropped</option>
+      </select></label></p>
+    <p><label>Background:
+      <select id="bgmode">
+        <option value="transparent">Keep transparency</option>
+        <option value="white">White</option>
+        <option value="black">Black</option>
+        <option value="custom">Custom color →</option>
+      </select>
+      <input type="color" id="bgcolor" value="#3a6ea5"></label></p>
+    <p class="note">Transparency in your design is preserved whenever “Keep transparency” is selected. Pick a background color to flatten transparent areas onto that color instead.</p>
+  </div>
+  <div class="col">
+    <div id="sizes"></div>
+    <p><button class="btn primary" id="export" disabled>Export selected sizes (PNG)</button></p>
+    <p id="status" class="note"></p>
+  </div>
+</div>
+
+<p class="note" style="margin-top:3em">JP Market Lab — <a href="pod-image-tool-intro.html">About this tool / full version</a></p>
+
+<script>
+"use strict";
+/* === CORE (pure logic, verified by tests) === */
+const FULL = false;
+const FREE_SIZE_LIMIT = 2;
+const SIZES = [
+  { id: "tshirt4500", name: "T-Shirt standard", w: 4500, h: 5400 },
+  { id: "square3000", name: "Square",          w: 3000, h: 3000 },
+  { id: "square4500", name: "Square large",    w: 4500, h: 4500 },
+  { id: "posterA3",   name: "Poster (A3 ratio, 300dpi)", w: 3508, h: 4961 }
+];
+function isSizeLocked(index) { return !FULL && index >= FREE_SIZE_LIMIT; }
+function computePlacement(iw, ih, tw, th, mode) {
+  const scale = (mode === "fill") ? Math.max(tw / iw, th / ih) : Math.min(tw / iw, th / ih);
+  const dw = iw * scale, dh = ih * scale;
+  return { dx: (tw - dw) / 2, dy: (th - dh) / 2, dw: dw, dh: dh, scale: scale };
+}
+/* === END CORE === */
+
+/* Mockup print areas on the 900x900 preview canvas */
+const MOCKUPS = {
+  tshirt: { area: { x: 358, y: 325, w: 184, h: 250 }, blend: "multiply" },
+  tote:   { area: { x: 352, y: 430, w: 196, h: 196 }, blend: "multiply" },
+  poster: { area: { x: 330, y: 246, w: 240, h: 339 }, blend: "source-over" }
+};
+let designImg = null, designName = "design", currentMock = "tshirt";
+
+const $ = id => document.getElementById(id);
+const drop = $("drop"), fileInput = $("file");
+
+if (FULL) $("freebar").style.display = "none";
+
+drop.addEventListener("click", () => fileInput.click());
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]); });
+fileInput.addEventListener("change", () => { if (fileInput.files.length) loadFile(fileInput.files[0]); });
+
+function loadFile(f) {
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    designImg = img;
+    designName = f.name.replace(/\.[^.]+$/, "") || "design";
+    $("fileinfo").textContent = f.name + " — " + img.naturalWidth + " × " + img.naturalHeight + " px";
+    const th = $("thumb"); th.src = url; th.style.display = "block";
+    $("dlmock").disabled = false; $("export").disabled = false;
+    drawMockup();
+  };
+  img.src = url;
+}
+
+/* ---------- Mockup base illustrations (drawn, no external images) ---------- */
+function drawTshirtBase(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, 900);
+  g.addColorStop(0, "#d3d8dd"); g.addColorStop(1, "#a7b0b8");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 900);
+  ctx.fillStyle = "rgba(0,0,0,0.18)";
+  ctx.beginPath(); ctx.ellipse(450, 745, 240, 26, 0, 0, Math.PI * 2); ctx.fill();
+  const p = new Path2D();
+  p.moveTo(330, 180);
+  p.lineTo(215, 300); p.lineTo(285, 382); p.lineTo(348, 342);
+  p.lineTo(352, 720); p.lineTo(548, 720); p.lineTo(552, 342);
+  p.lineTo(615, 382); p.lineTo(685, 300); p.lineTo(570, 180);
+  p.quadraticCurveTo(450, 235, 330, 180);
+  p.closePath();
+  ctx.fillStyle = "#ededf0"; ctx.fill(p);
+  ctx.save(); ctx.clip(p);
+  const sh = ctx.createLinearGradient(300, 0, 600, 0);
+  sh.addColorStop(0, "rgba(0,0,0,0.10)"); sh.addColorStop(0.5, "rgba(255,255,255,0.10)"); sh.addColorStop(1, "rgba(0,0,0,0.10)");
+  ctx.fillStyle = sh; ctx.fillRect(200, 150, 500, 600);
+  ctx.restore();
+  ctx.strokeStyle = "#b7bbc2"; ctx.lineWidth = 3; ctx.stroke(p);
+  ctx.beginPath(); ctx.arc(450, 178, 42, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.strokeStyle = "#c4c8ce"; ctx.lineWidth = 7; ctx.stroke();
+  return p;
+}
+function drawToteBase(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, 900);
+  g.addColorStop(0, "#e6ded0"); g.addColorStop(1, "#c9bda6");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 900);
+  ctx.fillStyle = "rgba(0,0,0,0.15)";
+  ctx.beginPath(); ctx.ellipse(450, 765, 190, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#d8cbae"; ctx.lineWidth = 15; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(368, 335); ctx.quadraticCurveTo(375, 175, 450, 172); ctx.quadraticCurveTo(525, 175, 532, 335); ctx.stroke();
+  const p = new Path2D();
+  p.moveTo(295, 330); p.lineTo(605, 330); p.lineTo(618, 745); p.lineTo(282, 745); p.closePath();
+  ctx.fillStyle = "#f2ead8"; ctx.fill(p);
+  ctx.save(); ctx.clip(p);
+  const sh = ctx.createLinearGradient(282, 0, 618, 0);
+  sh.addColorStop(0, "rgba(0,0,0,0.08)"); sh.addColorStop(0.5, "rgba(255,255,255,0.08)"); sh.addColorStop(1, "rgba(0,0,0,0.08)");
+  ctx.fillStyle = sh; ctx.fillRect(282, 330, 336, 415);
+  ctx.restore();
+  ctx.strokeStyle = "#c3b494"; ctx.lineWidth = 3; ctx.stroke(p);
+  return p;
+}
+function drawPosterBase(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, 900);
+  g.addColorStop(0, "#ddd6cb"); g.addColorStop(1, "#b8b0a1");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 900);
+  ctx.fillStyle = "rgba(0,0,0,0.20)"; ctx.fillRect(306, 216, 320, 452);
+  ctx.fillStyle = "#4a3826"; ctx.fillRect(290, 200, 320, 452);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(306, 216, 288, 420);
+  return null;
+}
+const BASE_DRAW = { tshirt: drawTshirtBase, tote: drawToteBase, poster: drawPosterBase };
+
+function drawMockup() {
+  const c = $("mock"), ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, 900, 900);
+  ctx.globalCompositeOperation = "source-over";
+  BASE_DRAW[currentMock](ctx);
+  if (!designImg) return;
+  const m = MOCKUPS[currentMock], a = m.area;
+  const s = parseInt($("mockscale").value, 10) / 100;
+  const pl = computePlacement(designImg.naturalWidth, designImg.naturalHeight, a.w * s, a.h * s, "fit");
+  const dx = a.x + (a.w - pl.dw) / 2, dy = a.y + (a.h - pl.dh) / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
+  ctx.globalCompositeOperation = m.blend;
+  ctx.drawImage(designImg, dx, dy, pl.dw, pl.dh);
+  ctx.restore();
+  ctx.globalCompositeOperation = "source-over";
+}
+document.querySelectorAll(".tabs button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); currentMock = b.dataset.mock; drawMockup();
+  });
+});
+$("mockscale").addEventListener("input", () => { $("mockscaleval").textContent = $("mockscale").value + "%"; drawMockup(); });
+
+function watermark(ctx, w, h) {
+  ctx.save();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "rgba(120,120,120,0.35)";
+  ctx.font = "bold 44px sans-serif"; ctx.textAlign = "center";
+  ctx.translate(w / 2, h / 2); ctx.rotate(-Math.PI / 6);
+  for (let y = -h; y < h; y += 170) for (let x = -w; x < w; x += 430) ctx.fillText("SAMPLE", x, y);
+  ctx.restore();
+}
+$("dlmock").addEventListener("click", () => {
+  const src = $("mock");
+  const out = document.createElement("canvas"); out.width = src.width; out.height = src.height;
+  out.getContext("2d").drawImage(src, 0, 0);
+  if (!FULL) watermark(out.getContext("2d"), out.width, out.height);
+  out.toBlob(b => downloadBlob(b, designName + "-mockup-" + currentMock + ".png"), "image/png");
+});
+
+/* ---------- Batch export ---------- */
+const sizesDiv = $("sizes");
+SIZES.forEach((s, i) => {
+  const locked = isSizeLocked(i);
+  const lab = document.createElement("label");
+  lab.className = "size" + (locked ? " locked" : "");
+  lab.innerHTML = '<input type="checkbox" data-size="' + i + '"' + (locked ? " disabled" : (i < 2 ? " checked" : "")) + "> " +
+    s.name + " — " + s.w + " × " + s.h + " px" + (locked ? ' <span class="locktag">Full version</span>' : "");
+  sizesDiv.appendChild(lab);
+});
+
+function chosenBackground() {
+  const mode = $("bgmode").value;
+  if (mode === "transparent") return null;
+  if (mode === "white") return "#ffffff";
+  if (mode === "black") return "#000000";
+  return $("bgcolor").value;
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function renderExport(size) {
+  const c = document.createElement("canvas");
+  c.width = size.w; c.height = size.h;
+  const ctx = c.getContext("2d");
+  const bg = chosenBackground();
+  if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, size.w, size.h); }
+  const pl = computePlacement(designImg.naturalWidth, designImg.naturalHeight, size.w, size.h, $("fitmode").value);
+  ctx.drawImage(designImg, pl.dx, pl.dy, pl.dw, pl.dh);
+  return c;
+}
+$("export").addEventListener("click", () => {
+  if (!designImg) return;
+  const picked = Array.from(document.querySelectorAll("input[data-size]:checked")).map(x => parseInt(x.dataset.size, 10));
+  if (!picked.length) { $("status").textContent = "Select at least one size."; return; }
+  $("status").textContent = "Exporting " + picked.length + " file(s)… your browser may ask permission for multiple downloads.";
+  picked.forEach((idx, k) => {
+    setTimeout(() => {
+      const s = SIZES[idx];
+      renderExport(s).toBlob(b => {
+        downloadBlob(b, designName + "-" + s.w + "x" + s.h + ".png");
+        if (k === picked.length - 1) $("status").textContent = "Done — " + picked.length + " PNG file(s) downloaded.";
+      }, "image/png");
+    }, k * 500);
+  });
+});
+
+drawMockup();
+</script>
+</body>
+</html>
