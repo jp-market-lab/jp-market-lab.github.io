@@ -24,13 +24,21 @@
   button, .dl { display: inline-block; background: #0f6f5c; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 0.98em; cursor: pointer; margin: 6px 8px 6px 0; text-decoration: none; }
   button.secondary { background: #fff; color: #0f6f5c; border: 2px solid #0f6f5c; }
   .hidden { display: none; }
+  .checklist { list-style: none; padding: 0; margin: 8px 0; }
+  .checklist li { padding: 6px 10px; border-radius: 6px; margin: 4px 0; background: #f6f6f6; }
+  .checklist .ok { background: #e7f4f0; }
+  .checklist .warn { background: #fdf3e0; }
+  .checklist .ng { background: #fdecea; }
+  .checklist .unknown { background: #eeeeee; color: #444; }
+  .controls label.inline { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 </style>
 </head>
 <body>
 
 <h1>ID Photo Maker</h1>
 <p><span class="privacy">100% private — your photo is processed on your device and never uploaded anywhere.</span></p>
-<p>Upload a photo, pick the size spec you need, line up your face with the guide, and download a print-ready sheet. For the best result, use a photo taken facing the camera against a plain, light-colored background, in even light with no shadows on your face.</p>
+<p>Upload a photo, pick the size spec you need, line up your face with the guide, run the automatic spec check, and download a print-ready sheet. For the best result, use a photo taken facing the camera against a plain, light-colored background, in even light with no shadows on your face.</p>
+<p><strong>One purchase covers the whole family.</strong> There is no per-person fee and no limit on how many people you make photos for — use the same tool for yourself, your partner, your children, and anyone else in the household.</p>
 
 <div id="drop">
   <p><strong>Drop a photo here, or click to choose a file</strong></p>
@@ -55,12 +63,23 @@
       <input type="range" id="bright" min="50" max="150" value="100">
       <label for="contrast">Contrast</label>
       <input type="range" id="contrast" min="50" max="150" value="100">
+      <label class="inline" for="whiteBg"><input type="checkbox" id="whiteBg"> Make the background white</label>
+      <label for="bgStrength">Background whitening strength</label>
+      <input type="range" id="bgStrength" min="10" max="90" value="45">
+      <p class="note" id="bgNote">Optional. Works when the background is one fairly even color. If the background is busy or uneven, the tool will say so and leave the photo unchanged rather than guess. Processing stays inside this browser tab.</p>
       <p class="note">Drag the photo to move it. Put your eyes on the eye line, the top of your head near the top line, and your chin near the chin line inside the oval.</p>
       <button id="reset" class="secondary" type="button">Reset position</button>
     </div>
   </div>
 
-  <h2>3. Download</h2>
+  <h2>3. Check against the spec</h2>
+  <div class="card">
+    <p>An automatic check of what can be measured from the photo itself: output size, effective resolution, frame coverage, background whiteness and evenness, and the margin above your head. Items that cannot be measured reliably are shown as "cannot confirm" — this check is not a human review and cannot guarantee that an office will accept the photo.</p>
+    <button id="runCheck" type="button">Run spec check</button>
+    <ul class="checklist" id="checkResults"></ul>
+  </div>
+
+  <h2>4. Download</h2>
   <div class="card">
     <p>Print sheet: <strong>4 × 6 inch</strong> at 300 dpi, with as many copies as fit. Print it at 100% scale (no "fit to page") on photo paper, then cut along the outlines.</p>
     <button id="dlSheetPng" type="button">Download print sheet (PNG)</button>
@@ -72,7 +91,8 @@
 
 <h2>Please note</h2>
 <ul>
-<li>This tool sizes and crops your photo to the official dimensions and gives you a guide for head position, but it does not retouch your photo or replace the background. Use a photo taken against a plain light background, as the specs require.</li>
+<li>This tool sizes and crops your photo to the official dimensions, gives you a guide for head position, can whiten a plain, even-colored background, and runs an automatic spec check. It does not retouch your face, and the background whitening cannot fix a busy or uneven background — when it cannot do a clean job it leaves the photo unchanged and tells you. The spec check measures what it can from the photo and marks the rest "cannot confirm"; it is not a human review and acceptance cannot be guaranteed.</li>
+<li>One purchase covers the whole family: no per-person fee and no limit on the number of people.</li>
 <li>Acceptance rules differ by country and by the office reviewing your application. Check the current official requirements for your document before submitting.</li>
 <li>Everything runs inside this page. No account, no upload, no tracking of your photo.</li>
 </ul>
@@ -85,10 +105,10 @@ const FULL = true;
 // === PURE LOGIC START ===
 const DPI = 300;
 const SPECS = {
-  us_passport:  { label: "US Passport / Visa — 2 × 2 in",        wIn: 2,    hIn: 2,    note: "Square photo. Head should fill most of the frame, eyes on the line." },
-  jp_passport:  { label: "Japan Passport / UK — 35 × 45 mm",     wIn: 35/25.4, hIn: 45/25.4, note: "Standard 35 × 45 mm ID size used for Japanese passports and UK documents." },
-  jp_license:   { label: "Japan Driver's License / Resume — 30 × 40 mm", wIn: 30/25.4, hIn: 40/25.4, note: "The 30 × 40 mm size used for Japanese driver's licenses and job application resumes." },
-  jp_mynumber:  { label: "Japan My Number Card — 35 × 45 mm",   wIn: 35/25.4, hIn: 45/25.4, note: "35 × 45 mm, same as the Japanese passport size." }
+  us_passport:  { label: "US Passport / Visa — 2 × 2 in",        wIn: 2,    hIn: 2,    headMin: 0.50, headMax: 0.69, note: "Square photo. Head should fill most of the frame, eyes on the line." },
+  jp_passport:  { label: "Japan Passport / UK — 35 × 45 mm",     wIn: 35/25.4, hIn: 45/25.4, headMin: 0.71, headMax: 0.80, note: "Standard 35 × 45 mm ID size used for Japanese passports and UK documents." },
+  jp_license:   { label: "Japan Driver's License / Resume — 30 × 40 mm", wIn: 30/25.4, hIn: 40/25.4, headMin: 0.65, headMax: 0.80, note: "The 30 × 40 mm size used for Japanese driver's licenses and job application resumes." },
+  jp_mynumber:  { label: "Japan My Number Card — 35 × 45 mm",   wIn: 35/25.4, hIn: 45/25.4, headMin: 0.71, headMax: 0.80, note: "35 × 45 mm, same as the Japanese passport size." }
 };
 function specPixels(spec) {
   return { w: Math.round(spec.wIn * DPI), h: Math.round(spec.hIn * DPI) };
@@ -138,6 +158,8 @@ const stage = document.getElementById("stage");
 const sctx = stage.getContext("2d");
 let img = null;             // HTMLImageElement / ImageBitmap
 let view = { scale: 1, ox: 0, oy: 0, base: 1 };
+let processedCanvas = null;   // background-whitened copy of img, or null
+let bgStatus = "";            // message about the last whitening attempt
 
 const specSel = document.getElementById("spec");
 for (const key of Object.keys(SPECS)) {
@@ -179,7 +201,7 @@ function drawImageTransformed(ctx, outW, outH) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, outW, outH);
   applyAdjust(ctx, outW, outH);
-  ctx.drawImage(img, view.ox * k, view.oy * k, img.width * view.scale * k, img.height * view.scale * k);
+  ctx.drawImage(processedCanvas || img, view.ox * k, view.oy * k, img.width * view.scale * k, img.height * view.scale * k);
   ctx.restore();
 }
 
@@ -286,6 +308,168 @@ document.getElementById("dlSheetPdf").addEventListener("click", function () {
   }, "image/png");
 });
 
+
+/* --- background whitening (plain, even backgrounds only) --- */
+function colorDist2(r1,g1,b1,r2,g2,b2){ const dr=r1-r2,dg=g1-g2,db=b1-b2; return dr*dr+dg*dg+db*db; }
+function medianPatch(data,w,x0,y0,size){
+  const rs=[],gs=[],bs=[];
+  for(let y=y0;y<Math.min(y0+size,data.height);y++)for(let x=x0;x<Math.min(x0+size,data.width);x++){
+    const i=(y*w+x)*4; rs.push(data.data[i]);gs.push(data.data[i+1]);bs.push(data.data[i+2]);}
+  const med=a=>{a.sort((m,n)=>m-n);return a[Math.floor(a.length/2)];};
+  return [med(rs),med(gs),med(bs)];
+}
+function whitenBackground(){
+  processedCanvas=null; bgStatus="";
+  if(!img || !document.getElementById("whiteBg").checked) return;
+  const maxDim=1600, k=Math.min(1,maxDim/Math.max(img.width,img.height));
+  const w=Math.max(1,Math.round(img.width*k)), h=Math.max(1,Math.round(img.height*k));
+  const c=document.createElement("canvas"); c.width=w; c.height=h;
+  const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,w,h);
+  let data;
+  try{ data=ctx.getImageData(0,0,w,h); }catch(e){ bgStatus="Background whitening could not run on this photo, so it was left unchanged."; return; }
+  const patch=Math.max(4,Math.round(Math.min(w,h)*0.04));
+  const corners=[medianPatch(data,w,0,0,patch),medianPatch(data,w,w-patch,0,patch),
+                 medianPatch(data,w,0,h-patch,patch),medianPatch(data,w,w-patch,h-patch,patch)];
+  let maxCorner=0;
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)
+    maxCorner=Math.max(maxCorner,Math.sqrt(colorDist2(...corners[i],...corners[j])));
+  if(maxCorner>60){
+    bgStatus="The background is not one even color (the corners differ too much), so it was left unchanged. A photo against a plain wall works best.";
+    return;
+  }
+  const bg=[0,1,2].map(i=>Math.round(corners.reduce((a,c2)=>a+c2[i],0)/4));
+  const strength=Number(document.getElementById("bgStrength").value); // 10..90
+  const tol=20+strength*1.1, tol2=tol*tol;
+  const px=data.data, seen=new Uint8Array(w*h), stack=[];
+  const tryPush=(x,y)=>{
+    if(x<0||y<0||x>=w||y>=h) return;
+    const idx=y*w+x; if(seen[idx]) return;
+    const i=idx*4;
+    if(colorDist2(px[i],px[i+1],px[i+2],bg[0],bg[1],bg[2])<=tol2){ seen[idx]=1; stack.push(idx); }
+  };
+  for(let x=0;x<w;x++){ tryPush(x,0); tryPush(x,h-1); }
+  for(let y=0;y<h;y++){ tryPush(0,y); tryPush(w-1,y); }
+  let filled=0;
+  while(stack.length){
+    const idx=stack.pop(); filled++;
+    const x=idx%w, y=(idx/w)|0;
+    tryPush(x+1,y); tryPush(x-1,y); tryPush(x,y+1); tryPush(x,y-1);
+  }
+  const ratio=filled/(w*h);
+  if(ratio<0.05){ bgStatus="Almost none of the background matched one even color, so the photo was left unchanged."; return; }
+  if(ratio>0.88){ bgStatus="Whitening would have covered almost the whole photo, so it was not applied. Lower the strength or use a plainer background."; return; }
+  for(let idx=0;idx<w*h;idx++){
+    if(!seen[idx]) continue;
+    const i=idx*4;
+    const d=Math.sqrt(colorDist2(px[i],px[i+1],px[i+2],bg[0],bg[1],bg[2]));
+    const blend=0.45+0.55*Math.max(0,1-d/tol); // feather near the subject edge
+    px[i]  =Math.round(px[i]  +(255-px[i])  *blend);
+    px[i+1]=Math.round(px[i+1]+(255-px[i+1])*blend);
+    px[i+2]=Math.round(px[i+2]+(255-px[i+2])*blend);
+  }
+  ctx.putImageData(data,0,0);
+  processedCanvas=c;
+  bgStatus="Background whitened ("+Math.round(ratio*100)+"% of the photo was background). Check the edges of your hair and shoulders before downloading.";
+}
+function updateBackground(){
+  whitenBackground();
+  const note=document.getElementById("bgNote");
+  if(document.getElementById("whiteBg").checked && bgStatus) note.textContent=bgStatus;
+  else note.textContent="Optional. Works when the background is one fairly even color. If the background is busy or uneven, the tool will say so and leave the photo unchanged rather than guess. Processing stays inside this browser tab.";
+  draw();
+}
+
+/* --- automatic spec check --- */
+function checkItem(cls,text){ return {cls:cls,text:text}; }
+async function runSpecCheck(){
+  const list=document.getElementById("checkResults");
+  if(!img){ list.innerHTML=""; return; }
+  const spec=currentSpec(), px=specPixels(spec), items=[];
+  items.push(checkItem("ok","Output size: "+px.w+" × "+px.h+" px at 300 dpi — matches the selected spec ("+spec.label+")."));
+  // Effective resolution: source pixels inside the crop vs physical size.
+  const cropSrcW=stage.width/view.scale, cropSrcH=stage.height/view.scale;
+  const effDpi=Math.round(Math.min(cropSrcW/spec.wIn, cropSrcH/spec.hIn));
+  if(effDpi>=300) items.push(checkItem("ok","Resolution: about "+effDpi+" dpi of real photo detail — meets the 300 dpi output."));
+  else if(effDpi>=200) items.push(checkItem("warn","Resolution: about "+effDpi+" dpi of real photo detail — below 300 dpi, so the print will be slightly soft. A closer or higher-resolution photo would be sharper."));
+  else items.push(checkItem("ng","Resolution: only about "+effDpi+" dpi of real photo detail — the print is likely to look blurry. Use a closer or higher-resolution photo, or zoom out."));
+  // Frame coverage.
+  const covers = view.ox<=0.5 && view.oy<=0.5 &&
+    view.ox+img.width*view.scale>=stage.width-0.5 &&
+    view.oy+img.height*view.scale>=stage.height-0.5;
+  items.push(covers
+    ? checkItem("ok","Frame coverage: the photo fills the whole frame, with no blank edges.")
+    : checkItem("ng","Frame coverage: part of the frame is blank white because the photo does not cover it. Zoom in or drag the photo so it fills the frame."));
+  // Analyze the rendered crop (small copy).
+  const single=renderSingle();
+  const aw=220, ah=Math.round(220*single.height/single.width);
+  const ac=document.createElement("canvas"); ac.width=aw; ac.height=ah;
+  const actx=ac.getContext("2d"); actx.drawImage(single,0,0,aw,ah);
+  let data=null;
+  try{ data=actx.getImageData(0,0,aw,ah); }catch(e){ /* leave null */ }
+  if(data){
+    const d=data.data;
+    // Background: top strip + upper side columns (shoulders occupy the bottom).
+    let sum=0,sum2=0,n=0,nearWhite=0;
+    const sample=(x,y)=>{ const i=(y*aw+x)*4; const lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      sum+=lum; sum2+=lum*lum; n++; if(lum>=242) nearWhite++; };
+    for(let y=0;y<Math.round(ah*0.06);y++)for(let x=0;x<aw;x++)sample(x,y);
+    for(let y=0;y<Math.round(ah*0.6);y++){ for(let x=0;x<4;x++){sample(x,y);sample(aw-1-x,y);} }
+    const mean=sum/n, sd=Math.sqrt(Math.max(0,sum2/n-mean*mean)), whitePct=Math.round(100*nearWhite/n);
+    if(mean>=242 && whitePct>=80) items.push(checkItem("ok","Background: plain and near-white (average brightness "+Math.round(mean)+"/255, "+whitePct+"% near-white)."));
+    else if(mean>=225) items.push(checkItem("warn","Background: light but not fully white (average brightness "+Math.round(mean)+"/255, "+whitePct+"% near-white). Some specs require a white or off-white background — try \"Make the background white\" above."));
+    else items.push(checkItem("ng","Background: too dark or colored (average brightness "+Math.round(mean)+"/255). Most specs require a plain white or light background. Retake against a plain light wall, or try \"Make the background white\"."));
+    if(sd>28) items.push(checkItem("warn","Background evenness: brightness varies a lot across the background (variation "+Math.round(sd)+"), which suggests shadows or objects behind you. Even light against a plain wall works best."));
+    else items.push(checkItem("ok","Background evenness: fairly even (variation "+Math.round(sd)+"), no strong shadows detected behind you."));
+    // Margin above the head: first row (from top) with a solid run of non-background.
+    const patch=Math.max(3,Math.round(aw*0.04));
+    const bgc=medianPatch(data,aw,0,0,patch);
+    let topRow=-1;
+    for(let y=0;y<ah && topRow<0;y++){
+      let fg=0;
+      for(let x=0;x<aw;x++){ const i=(y*aw+x)*4;
+        if(colorDist2(d[i],d[i+1],d[i+2],bgc[0],bgc[1],bgc[2])>1600) fg++; }
+      if(fg>aw*0.08) topRow=y;
+    }
+    if(topRow<0) items.push(checkItem("unknown","Margin above the head: cannot confirm — no clear subject outline was found against the background."));
+    else{
+      const pct=Math.round(100*topRow/ah);
+      if(pct>=2&&pct<=16) items.push(checkItem("ok","Margin above the head: about "+pct+"% of the photo height — in the usual range. (Measured from the subject outline; hair shape can shift this.)"));
+      else if(pct<2) items.push(checkItem("warn","Margin above the head: almost none ("+pct+"%). Your head may be too close to the top edge — drag the photo down slightly."));
+      else items.push(checkItem("warn","Margin above the head: about "+pct+"% of the photo height, which is more than usual — you may be too small in the frame. Zoom in a little."));
+    }
+  } else {
+    items.push(checkItem("unknown","Background and margins: cannot confirm — the photo could not be analyzed in this browser."));
+  }
+  // Face size / eye position: only if the browser has a face detector.
+  let faceDone=false;
+  try{
+    if("FaceDetector" in window){
+      const faces=await new window.FaceDetector({maxDetectedFaces:4}).detect(single);
+      faceDone=true;
+      if(faces.length===0) items.push(checkItem("unknown","Face size and eye position: cannot confirm — no face was detected automatically. Line your eyes up with the eye line in the guide instead."));
+      else if(faces.length>1) items.push(checkItem("ng","Face size and eye position: "+faces.length+" faces were detected. ID photos must show one person only."));
+      else{
+        const bb=faces[0].boundingBox;
+        const facePct=bb.height/single.height;
+        const headEst=facePct*1.3; // detector box is roughly chin-to-brow; head is taller
+        const lo=Math.round(spec.headMin*100), hi=Math.round(spec.headMax*100);
+        if(headEst>=spec.headMin&&headEst<=spec.headMax)
+          items.push(checkItem("ok","Face size (estimate): head height looks like about "+Math.round(headEst*100)+"% of the photo height; this spec calls for roughly "+lo+"–"+hi+"%."));
+        else
+          items.push(checkItem("warn","Face size (estimate): head height looks like about "+Math.round(headEst*100)+"% of the photo height; this spec calls for roughly "+lo+"–"+hi+"%. Adjust the zoom so your head fills the oval guide."));
+        const eyePct=Math.round(100*(bb.y+bb.height*0.4)/single.height);
+        items.push(checkItem("unknown","Eye position: estimated at about "+eyePct+"% from the top, but this cannot be confirmed precisely — check your eyes sit on the eye line in the guide."));
+      }
+    }
+  }catch(e){ faceDone=false; }
+  if(!faceDone) items.push(checkItem("unknown","Face size and eye position: cannot confirm automatically in this browser. Use the oval and eye line in the guide: top of head near the top of the oval, chin near the bottom, eyes on the eye line."));
+  items.push(checkItem("unknown","Expression, glasses glare, shadows on the face, and head coverings: cannot confirm automatically. Check these yourself against the official requirements — this tool does not do a human review and cannot guarantee acceptance."));
+  list.innerHTML="";
+  for(const it of items){
+    const li=document.createElement("li"); li.className=it.cls; li.textContent=it.text; list.appendChild(li);
+  }
+}
+
 /* --- photo loading --- */
 function loadFile(file) {
   if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
@@ -293,11 +477,14 @@ function loadFile(file) {
   const im = new Image();
   im.onload = function () {
     img = im;
+    processedCanvas = null;
+    document.getElementById("whiteBg").checked = false;
     document.getElementById("editor").classList.remove("hidden");
     document.getElementById("zoom").value = 100;
     document.getElementById("bright").value = 100;
     document.getElementById("contrast").value = 100;
     fitStageToSpec();
+    runSpecCheck();
     URL.revokeObjectURL(url);
   };
   im.src = url;
@@ -314,7 +501,7 @@ drop.addEventListener("drop", function (e) {
 });
 
 /* --- controls --- */
-specSel.addEventListener("change", fitStageToSpec);
+specSel.addEventListener("change", function(){ fitStageToSpec(); runSpecCheck(); });
 document.getElementById("zoom").addEventListener("input", function () {
   if (!img) return;
   const cx = stage.width / 2, cy = stage.height / 2;
@@ -323,7 +510,16 @@ document.getElementById("zoom").addEventListener("input", function () {
   view.ox = cx - (cx - view.ox) * (view.scale / old);
   view.oy = cy - (cy - view.oy) * (view.scale / old);
   draw();
+  clearTimeout(window.__checkTimer);
+  window.__checkTimer = setTimeout(runSpecCheck, 350);
 });
+document.getElementById("whiteBg").addEventListener("change", function(){ updateBackground(); runSpecCheck(); });
+let bgTimer=null;
+document.getElementById("bgStrength").addEventListener("input", function(){
+  if(!document.getElementById("whiteBg").checked) return;
+  clearTimeout(bgTimer); bgTimer=setTimeout(function(){ updateBackground(); runSpecCheck(); }, 250);
+});
+document.getElementById("runCheck").addEventListener("click", runSpecCheck);
 document.getElementById("bright").addEventListener("input", draw);
 document.getElementById("contrast").addEventListener("input", draw);
 document.getElementById("reset").addEventListener("click", function () {
@@ -346,7 +542,7 @@ stage.addEventListener("pointermove", function (e) {
   dragging = { x: e.clientX, y: e.clientY };
   draw();
 });
-stage.addEventListener("pointerup", function () { dragging = null; });
+stage.addEventListener("pointerup", function () { dragging = null; runSpecCheck(); });
 stage.addEventListener("pointercancel", function () { dragging = null; });
 
 if (FULL) document.getElementById("freeNote").style.display = "none";
